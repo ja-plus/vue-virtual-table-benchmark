@@ -1,4 +1,4 @@
-import { createApp } from 'vue';
+import { createApp, vaporInteropPlugin } from 'vue';
 import App from './App.vue';
 import { defineCustomElements as defineRevoGridElements } from '@revolist/revogrid/loader';
 
@@ -8,5 +8,7 @@ defineRevoGridElements(window);
 
 export function initVueApp() {
   const app = createApp(App);
+  // stk-table-vue 在 Vapor 模式下编译，宿主 vdom 应用需注册 vapor-in-vdom 互操作插件
+  app.use(vaporInteropPlugin);
   app.mount('#vue-app');
 }
