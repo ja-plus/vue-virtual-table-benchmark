@@ -130,6 +130,27 @@
   #usabilityTable a, #easeTable a, #dataTable a { color: inherit; text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 2px; }
   #usabilityTable a:hover, #easeTable a:hover, #dataTable a:hover { color: #1677ff; text-decoration-color: #1677ff; }
   #usabilityTable .u-score { font-weight: bold; color: #1f2329; }
+  #usabilityTable th:first-child,
+  #usabilityTable td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    white-space: nowrap;
+    min-width: 140px;
+  }
+  #usabilityTable thead th:first-child { background: #fafbfc; }
+  #usabilityTable tr:hover td:first-child { background: #f5f5f5; }
+  #usabilityTable th:first-child::after,
+  #usabilityTable td:first-child::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to right, rgba(0,0,0,0.06), transparent);
+  }
   .mark-ok { color: #389e0d; }
   .mark-part { color: #d46b08; }
   .mark-no { color: #cf1322; }
@@ -251,7 +272,11 @@
       单元格编辑 = 内置行内编辑能力；导出 = 内置导出 CSV/Excel 能力；<br>
       树形/展开行 = 树形数据或行展开详细视图（仅展开行计部分，如 naive-ui / element-plus 等）；<br>
       合并单元格 = 内置单元格合并 API（rowspan/colspan）；表头分组 = 多级列头分组；<br>
-      区域选择 = 鼠标拖拽或 Shift+click 选择多单元格区域。<br>
+      区域选择 = 鼠标拖拽或 Shift+click 选择多单元格区域；<br>
+      多级表头横向虚拟列表 = 表头分组与列级横向虚拟化同时可用；<br>
+      单元格合并虚拟列表 = 单元格合并与虚拟滚动同时可用；<br>
+      表尾数据 = 内置表尾/合计/汇总行；表头拖动更换顺序 = 拖拽列头调整列顺序；<br>
+      行拖动更换顺序 = 拖拽行调整行顺序；列宽拖动 = 拖拽列边界调整列宽。<br>
       ✓ 支持　△ 部分　✕ 不支持。
     </div>
   </div>
@@ -269,8 +294,10 @@
   </div>
 
   <h2 id="detail">指标明细</h2>
-  <div class="card table-scroll">
-    <table id="dataTable"></table>
+  <div class="card">
+    <div class="table-scroll">
+      <table id="dataTable"></table>
+    </div>
     <div class="note">
       绿色 = 该列最优，红色 = 该列最差。<br>
       渲染耗时 = 点击 Tab → DOM 稳定（含异步 chunk 加载）；<br>
@@ -465,6 +492,12 @@
     { key: 'cellMerge', name: '合并单元格' },
     { key: 'headerGroup', name: '表头分组' },
     { key: 'rangeSelection', name: '区域选择' },
+    { key: 'headerGroupHVirtual', name: '多级表头横向虚拟列表' },
+    { key: 'cellMergeHVirtual', name: '单元格合并虚拟列表' },
+    { key: 'footer', name: '表尾数据' },
+    { key: 'colReorder', name: '表头拖动换序' },
+    { key: 'rowReorder', name: '行拖动换序' },
+    { key: 'colResize', name: '列宽拖动' },
   ];
   function mark(v) {
     if (v === 1) return '<span class="mark-ok">✓ 支持</span>';
@@ -494,10 +527,12 @@
     var u = d.usability || {};
     return u.fixed === 1 && u.rowHeight === 1 && u.hVirtual === 1 && u.width === 1
       && u.filtering === 1 && u.sorting === 1 && u.editing === 1 && u.export === 1
-      && u.treeExpand === 1 && u.cellMerge === 1 && u.headerGroup === 1 && u.rangeSelection === 1;
+      && u.treeExpand === 1 && u.cellMerge === 1 && u.headerGroup === 1 && u.rangeSelection === 1
+      && u.headerGroupHVirtual === 1 && u.cellMergeHVirtual === 1 && u.footer === 1
+      && u.colReorder === 1 && u.rowReorder === 1 && u.colResize === 1;
   }).length;
   statsHtml +=
-    '<div class="u-stat"><div class="u-name">十二维全部达标</div>' +
+    '<div class="u-stat"><div class="u-name">十八维全部达标</div>' +
     '<div class="u-num"><span class="u-total">' + fullOk + '/' + DATA.length + '</span></div></div>';
   document.getElementById('usabilityStats').innerHTML = statsHtml;
 
@@ -519,7 +554,7 @@
       return (
         '<tr><td>' + linkFromUrl(r.name, r.url) + '</td>' +
         FEATURES.map(function (f) { return '<td>' + mark(r.u[f.key]) + '</td>'; }).join('') +
-        '<td class="u-score">' + r.score + '/12</td></tr>'
+        '<td class="u-score">' + r.score + '/18</td></tr>'
       );
     })
     .join('');

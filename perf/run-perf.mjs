@@ -15,6 +15,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../.perf-tools/node_modules/playwright/index.mjs';
 
@@ -83,14 +84,20 @@ const URL_MAP = {
 //   cellMerge = 合并单元格（内置单元格合并 API，rowspan/colspan）
 //   headerGroup = 表头分组（多级列头分组）
 //   rangeSelection = 区域选择（鼠标拖拽或 Shift+click 选择多单元格区域）
+//   headerGroupHVirtual = 多级表头横向虚拟列表（表头分组与列级横向虚拟化同时可用）
+//   cellMergeHVirtual = 单元格合并虚拟列表（单元格合并与虚拟滚动同时可用）
+//   footer = 表尾数据（内置表尾/合计/汇总行，无需手动实现）
+//   colReorder = 表头拖动更换顺序（拖拽列头调整列顺序）
+//   rowReorder = 行拖动更换顺序（拖拽行调整行顺序）
+//   colResize = 列宽拖动（拖拽列边界调整列宽）
 // 依据：各组件官方文档及实际 API 支持度
 const USABILITY = {
-  'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
-  'element-plus': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 0.5, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
-  'arco-design': { fixed: 0, rowHeight: 0, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 0, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 0 },
-  tdesign: { fixed: 0.5, rowHeight: 0.5, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 1, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0.5, noBlank: 0 },
+  'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, headerGroupHVirtual: 1, cellMergeHVirtual: 1, footer: 1, colReorder: 1, rowReorder: 1, colResize: 1, noBlank: 1 },
+  'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, headerGroupHVirtual: 1, cellMergeHVirtual: 1, footer: 1, colReorder: 1, rowReorder: 1, colResize: 1, noBlank: 1 },
+  'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, headerGroupHVirtual: 0.5, cellMergeHVirtual: 0, footer: 0, colReorder: 0, rowReorder: 0, colResize: 0, noBlank: 1 },
+  'element-plus': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 0.5, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 0, colReorder: 0, rowReorder: 0, colResize: 1, noBlank: 1 },
+  'arco-design': { fixed: 0, rowHeight: 0, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 0, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 0, colReorder: 0, rowReorder: 0, colResize: 1, noBlank: 0 },
+  tdesign: { fixed: 0.5, rowHeight: 0.5, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 1, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0.5, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 1, colReorder: 0, rowReorder: 0, colResize: 1, noBlank: 0 },
   'ant-design-vue(surely-vue)': {
     fixed: 1,
     rowHeight: 0.5,
@@ -104,16 +111,22 @@ const USABILITY = {
     cellMerge: 0,
     headerGroup: 1,
     rangeSelection: 0,
+    headerGroupHVirtual: 0.5,
+    cellMergeHVirtual: 0,
+    footer: 0,
+    colReorder: 0,
+    rowReorder: 0,
+    colResize: 0.5,
     noBlank: 1,
   },
-  vuetify: { fixed: 0, rowHeight: 1, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 0 },
-  primevue: { fixed: 1, rowHeight: 0.5, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 0.5, rangeSelection: 0.5, noBlank: 0 },
-  'v-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'ag-grid': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'tanstack-virtual': { fixed: 0, rowHeight: 1, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 0 },
-  revogrid: { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 0, sorting: 0, editing: 1, export: 0, treeExpand: 0, cellMerge: 0.5, headerGroup: 0, rangeSelection: 0.5, noBlank: 1 },
-  'canvas-vue-table': { fixed: 1, rowHeight: 0, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 1 },
-  'simple-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 0, noBlank: 0 },
+  vuetify: { fixed: 0, rowHeight: 1, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 0, rangeSelection: 0, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 0.5, colReorder: 0, rowReorder: 0, colResize: 0, noBlank: 0 },
+  primevue: { fixed: 1, rowHeight: 0.5, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 0.5, rangeSelection: 0.5, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 1, colReorder: 1, rowReorder: 0, colResize: 1, noBlank: 0 },
+  'v-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, headerGroupHVirtual: 1, cellMergeHVirtual: 1, footer: 1, colReorder: 1, rowReorder: 0, colResize: 1, noBlank: 1 },
+  'ag-grid': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, headerGroupHVirtual: 1, cellMergeHVirtual: 1, footer: 1, colReorder: 1, rowReorder: 1, colResize: 1, noBlank: 1 },
+  'tanstack-virtual': { fixed: 0, rowHeight: 1, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 0, colReorder: 0, rowReorder: 0, colResize: 0, noBlank: 0 },
+  revogrid: { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 0, sorting: 0, editing: 1, export: 0, treeExpand: 0, cellMerge: 0.5, headerGroup: 0, rangeSelection: 0.5, headerGroupHVirtual: 0, cellMergeHVirtual: 0.5, footer: 0, colReorder: 1, rowReorder: 0, colResize: 1, noBlank: 1 },
+  'canvas-vue-table': { fixed: 1, rowHeight: 0, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, headerGroupHVirtual: 0, cellMergeHVirtual: 0, footer: 0, colReorder: 0, rowReorder: 0, colResize: 0, noBlank: 1 },
+  'simple-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 0, headerGroupHVirtual: 1, cellMergeHVirtual: 1, footer: 1, colReorder: 0, rowReorder: 0, colResize: 1, noBlank: 0 },
   // 注：vue-virtual-scroller / virtua / vueuc(VirtualList) 为通用虚拟列表，不属于表格组件，
   // 已从应用移除、不参与测试与排名（代码保留于 src/vue/ 下）
 };
@@ -190,6 +203,16 @@ const EASE_OF_USE = {
     note: 'API 现代、双虚拟开箱即用，但 Community 授权非开源可商用，需付费',
   },
 };
+
+// 本机局域网 IPv4 地址（用于提示局域网访问地址；取不到时返回空串）
+function lanIP() {
+  for (const infos of Object.values(os.networkInterfaces())) {
+    for (const it of infos || []) {
+      if (it.family === 'IPv4' && !it.internal) return it.address;
+    }
+  }
+  return '';
+}
 
 // 读取组件库实际安装版本（读不到时返回空串）
 async function versionOf(label) {
@@ -725,12 +748,22 @@ async function main() {
   sorting: 0,
   editing: 0,
   export: 0,
+  treeExpand: 0,
+  cellMerge: 0,
+  headerGroup: 0,
+  rangeSelection: 0,
+  headerGroupHVirtual: 0,
+  cellMergeHVirtual: 0,
+  footer: 0,
+  colReorder: 0,
+  rowReorder: 0,
+  colResize: 0,
 };
 usability.noBlank = usability.noBlank !== undefined
   ? usability.noBlank
   : (roundBlanks.length === 0 ? 1 : 0);
-// 计算功能丰富度总分（12 个维度，满分 12 分）
-const FEATURE_KEYS = ['fixed', 'rowHeight', 'hVirtual', 'width', 'filtering', 'sorting', 'editing', 'export', 'treeExpand', 'cellMerge', 'headerGroup', 'rangeSelection'];
+// 计算功能丰富度总分（18 个维度，满分 18 分）
+const FEATURE_KEYS = ['fixed', 'rowHeight', 'hVirtual', 'width', 'filtering', 'sorting', 'editing', 'export', 'treeExpand', 'cellMerge', 'headerGroup', 'rangeSelection', 'headerGroupHVirtual', 'cellMergeHVirtual', 'footer', 'colReorder', 'rowReorder', 'colResize'];
 usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k]) || 0), 0);
     // 平滑 FPS = min(浏览器帧率, 内容更新帧率)：被 throttle 的表格内容更新少，体感帧率被拉低
     const contentUpdateRateVal = roundContentUpdateRates.length
@@ -799,8 +832,8 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
       掉帧数: r.droppedFrames,
       '滚动长任务(ms)': r.scrollLongTaskMs,
       '堆增量(MB)': r.heapDeltaMB,
-      '功能丰富度(x/12)':
-        r.usability.featureScore + '/12',
+      '功能丰富度(x/18)':
+        r.usability.featureScore + '/18',
       '易用性(x/5)': (r.easeOfUse && r.easeOfUse.score) || '-',
     })),
   );
@@ -819,6 +852,12 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
     ['cellMerge', '合并单元格'],
     ['headerGroup', '表头分组'],
     ['rangeSelection', '区域选择'],
+    ['headerGroupHVirtual', '多级表头横向虚拟列表'],
+    ['cellMergeHVirtual', '单元格合并虚拟列表'],
+    ['footer', '表尾数据'],
+    ['colReorder', '表头拖动换序'],
+    ['rowReorder', '行拖动换序'],
+    ['colResize', '列宽拖动'],
   ];
   for (const [key, name] of FEATURE_DIMS) {
     const ok = results.filter(r => r.usability[key] === 1).length;
@@ -890,7 +929,7 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
           tryListen(port + 1);
         else reject(err);
       });
-      reportServer.listen(port, '127.0.0.1', () => {
+      reportServer.listen(port, '0.0.0.0', () => {
         reportPort = port;
         resolve();
       });
@@ -898,7 +937,11 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
     tryListen(REPORT_PORT);
   });
   const reportUrl = `http://127.0.0.1:${reportPort}/perf-report.html`;
+  const ip = lanIP();
   console.log(`\n报告服务已启动: ${reportUrl}（Ctrl+C 退出）`);
+  if (ip) {
+    console.log(`  局域网访问: http://${ip}:${reportPort}/perf-report.html`);
+  }
 
   // 用系统默认浏览器打开报告
   const opener =
