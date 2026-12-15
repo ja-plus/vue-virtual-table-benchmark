@@ -46,4 +46,9 @@ const columns = computed(() =>
 .t-table {
   --td-comp-paddingTB-m: 2px;
 }
+.t-table__body td,
+.t-table__header th {
+  white-space: nowrap;
+  line-height: 23px;
+}
 </style>

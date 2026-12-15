@@ -112,7 +112,7 @@ const USABILITY = {
   'ag-grid': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'tanstack-virtual': { fixed: 0, rowHeight: 1, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 0 },
   revogrid: { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 0, sorting: 0, editing: 1, export: 0, treeExpand: 0, cellMerge: 0.5, headerGroup: 0, rangeSelection: 0.5, noBlank: 1 },
-  'canvas-vue-table': { fixed: 1, rowHeight: 0, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 1 },
+  'canvas-vue-table': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 1, filtering: 0, sorting: 0, editing: 0, export: 0, treeExpand: 0, cellMerge: 0, headerGroup: 0, rangeSelection: 0, noBlank: 1 },
   'simple-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 0, noBlank: 0 },
   // 注：vue-virtual-scroller / virtua / vueuc(VirtualList) 为通用虚拟列表，不属于表格组件，
   // 已从应用移除、不参与测试与排名（代码保留于 src/vue/ 下）
@@ -182,8 +182,8 @@ const EASE_OF_USE = {
     note: 'Web Component 零配置即可用、性能强悍，但 Vue 集成需 loader 注册，文档偏底层',
   },
   'canvas-vue-table': {
-    score: 2.5,
-    note: 'API 简洁，但生态极小、文档少；行高硬编码最小39px无法压至28px，横向非逐列虚拟化',
+    score: 3,
+    note: 'API 简洁、文档较完整，支持 rowHeight 固定行高；生态小，横向非逐列虚拟化',
   },
   'simple-table': {
     score: 3.5,

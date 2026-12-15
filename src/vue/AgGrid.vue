@@ -12,19 +12,22 @@
         :enable-cell-text-selection="true"
         :row-height="28"
         :header-height="28"
+        :theme="themeAlpine"
       ></AgGridVue>
     </div>
   </div>
 </template>
 
 <script setup>
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import {
+  AllCommunityModule,
+  ModuleRegistry,
+  themeAlpine,
+} from 'ag-grid-community';
 import { AgGridVue } from 'ag-grid-vue3';
 import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 ModuleRegistry.registerModules([AllCommunityModule]);
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 const defaultColDef = {
   resizable: true,

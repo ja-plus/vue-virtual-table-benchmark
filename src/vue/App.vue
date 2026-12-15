@@ -1,81 +1,100 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
+import pkg from '../../package.json';
+
+const depVersion = name =>
+  String(pkg.dependencies?.[name] ?? '').replace(/^[^\d]*/, '');
 
 // 每个表格一个 tab，通过 defineAsyncComponent 动态导入，切换时才加载对应 chunk
 const tabs = [
   {
     key: 'stk-table',
     label: 'stk-table-vue',
+    pkg: 'stk-table-vue',
     comp: defineAsyncComponent(() => import('./StkTable.vue')),
   },
   {
     key: 'vxe-table',
     label: 'vxe-table',
+    pkg: 'vxe-table',
     comp: defineAsyncComponent(() => import('./VxeTable.vue')),
   },
   {
     key: 'naive-table',
     label: 'naive-ui',
+    pkg: 'naive-ui',
     comp: defineAsyncComponent(() => import('./NaiveTable.vue')),
   },
   {
     key: 'element-table',
     label: 'element-plus',
+    pkg: 'element-plus',
     comp: defineAsyncComponent(() => import('./ElementTable.vue')),
   },
   {
     key: 'arco-table',
     label: 'arco-design',
+    pkg: '@arco-design/web-vue',
     comp: defineAsyncComponent(() => import('./ArcoTable.vue')),
   },
   {
     key: 'tdesign-table',
     label: 'tdesign',
+    pkg: 'tdesign-vue-next',
     comp: defineAsyncComponent(() => import('./TDesignTable.vue')),
   },
   {
     key: 'antdv-table',
     label: 'ant-design-vue(surely-vue)',
+    pkg: '@surely-vue/table',
     comp: defineAsyncComponent(() => import('./AntdvTable.vue')),
   },
   {
     key: 'vuetify-table',
     label: 'vuetify',
+    pkg: 'vuetify',
     comp: defineAsyncComponent(() => import('./VuetifyTable.vue')),
   },
   {
     key: 'primevue-table',
     label: 'primevue',
+    pkg: 'primevue',
     comp: defineAsyncComponent(() => import('./PrimeVueTable.vue')),
   },
   {
     key: 'vtable',
     label: 'v-table',
+    pkg: '@visactor/vtable',
     comp: defineAsyncComponent(() => import('./VTable.vue')),
   },
   {
     key: 'ag-grid',
     label: 'ag-grid',
+    pkg: 'ag-grid-vue3',
     comp: defineAsyncComponent(() => import('./AgGrid.vue')),
   },
   {
     key: 'tanstack-virtual',
     label: 'tanstack-virtual',
+    pkg: '@tanstack/vue-virtual',
     comp: defineAsyncComponent(() => import('./TanStackVirtualTable.vue')),
   },
   {
     key: 'revogrid-table',
     label: 'revogrid',
+    pkg: '@revolist/revogrid',
     comp: defineAsyncComponent(() => import('./RevoGridTable.vue')),
   },
   {
     key: 'canvas-vue-table',
     label: 'canvas-vue-table',
+    pkg: 'canvas-vue-table',
     comp: defineAsyncComponent(() => import('./CanvasVueTable.vue')),
   },
   {
     key: 'simple-table',
     label: 'simple-table',
+    pkg: '@simple-table/vue',
     comp: defineAsyncComponent(() => import('./SimpleTableTable.vue')),
   },
   // 注：vue-virtual-scroller / virtua / vueuc(VirtualList) 为通用虚拟列表组件，
@@ -115,6 +134,7 @@ onMounted(() => {
         :key="tab.key"
         class="tab-btn"
         :class="{ active: tab === activeTab }"
+        :data-version="depVersion(tab.pkg)"
         @click="switchTab(tab)"
       >
         {{ tab.label }}
@@ -152,5 +172,14 @@ onMounted(() => {
   color: #1677ff;
   border-color: #e8e8e8;
   font-weight: bold;
+}
+
+/* 用伪元素展示版本号，避免改变按钮 textContent（perf 脚本按文本匹配 Tab） */
+.tab-btn::after {
+  content: 'v' attr(data-version);
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: normal;
+  color: #999;
 }
 </style>

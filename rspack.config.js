@@ -1,4 +1,5 @@
 const path = require('path');
+const { DefinePlugin } = require('@rspack/core');
 const { VueLoaderPlugin } = require('vue-loader');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 
@@ -61,6 +62,10 @@ module.exports = {
     ],
   },
   plugins: [
+    // @vuetify/v0 直接读取 process.env.VITE_LOGGER_ENABLED，浏览器下无 process 全局
+    new DefinePlugin({
+      'process.env.VITE_LOGGER_ENABLED': JSON.stringify(''),
+    }),
     new VueLoaderPlugin(),
     new HtmlWebpackPlugin({
       template: './public/index.html',
