@@ -1,6 +1,10 @@
 <template>
   <div>
     <h2>primevue DataTable</h2>
+    <ul>
+      <li>不支持列级横向虚拟滚动</li>
+      <li>行高需通过 CSS 压缩为 28px；树形/展开行、合并单元格、多级表头、区域选择仅部分支持</li>
+    </ul>
     <DataTable
       :value="tableData"
       scrollable

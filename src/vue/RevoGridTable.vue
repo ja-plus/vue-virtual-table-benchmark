@@ -1,6 +1,10 @@
 <template>
   <div>
     <h2>RevoGrid</h2>
+    <ul>
+      <li>列筛选、列排序、导出、树形展开、多级表头需额外注册插件，本次接入未启用</li>
+      <li>合并单元格、区域选择仅部分支持</li>
+    </ul>
     <revo-grid
       ref="gridRef"
       :row-size="28"

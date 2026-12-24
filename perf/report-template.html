@@ -218,7 +218,9 @@
   <div class="meta" id="meta"></div>
   <div class="rank-note">
     排名仅统计表格组件：vue-virtual-scroller、virtua、vueuc(VirtualList) 为通用虚拟列表组件，
-    不属于表格组件，不加入排名（实现代码保留于 src/vue/ 下，但未注册进应用）。
+    不属于表格组件，不加入排名（实现代码保留于 src/vue/ 下，但未注册进应用）。<br>
+    滚动性能以「平滑 FPS」为主指标：它同时受内容更新帧率与主线程 rAF 节奏约束；
+    「浏览器平均 FPS / 掉帧数」用于诊断主线程是否阻塞，不能单独等同于内容流畅度。
   </div>
   <div class="report-links">
     <a href="./" target="_blank" rel="noopener">▶ 在线对比应用（构建产物首页）</a>
@@ -269,16 +271,22 @@
   </div>
 
   <h2 id="detail">指标明细</h2>
-  <div class="card table-scroll">
-    <table id="dataTable"></table>
+  <div class="card">
+    <div class="table-scroll">
+      <table id="dataTable"></table>
+    </div>
     <div class="note">
       绿色 = 该列最优，红色 = 该列最差。<br>
       渲染耗时 = 点击 Tab → DOM 稳定（含异步 chunk 加载）；<br>
       DOM 节点数 = 表格渲染稳定时的 DOM 元素总数，越低说明虚拟化越彻底；<br>
-      无白屏速度 = 内容跟随驱动下表格保持视口内容完整所能达到的滚动速度，是滚动性能的核心指标；<br>
-      掉帧数 = 帧耗时 &gt; 33.4ms 的帧数量；<br>
-      scroll = 无白屏内容跟随驱动，wheel = 合成滚轮事件（canvas 渲染表格如 VTable、canvas-vue-table）；<br>
-      实际滚动(px) 为会话中达到的最大 scrollTop，wheel 方式记为 0。
+      滚动速度 = 会话中持久化的 scrollTop 绝对位移 / 时长（px/s），避免把被库回写覆盖的瞬间赋值计入；<br>
+      内容更新率 = 发生内容变更（DOM mutation / canvas 重绘帧）的帧数每秒；<br>
+      平滑 FPS = min(浏览器 rAF 平均 FPS, 内容更新率)，是滚动流畅度的主指标；<br>
+      浏览器平均 FPS = rAF 回调频率，仅反映主线程是否被阻塞（不等于每帧都有内容更新）；<br>
+      掉帧数 = 帧耗时 &gt; 1.5 × 实测屏幕刷新周期（约 25ms@60Hz）的帧数量；<br>
+      scroll = rAF 回调后宏任务驱动 scrollTop（两阶段：翻页滚动 + 500/300ms 快速拖动），
+      wheel = 合成滚轮事件（canvas 渲染表格如 VTable、canvas-vue-table）；<br>
+      实际滚动(px) 为会话中各阶段实际持久化的 scrollTop 绝对位移之和，wheel 方式无可读 scrollTop。
     </div>
   </div>
 
@@ -311,13 +319,15 @@
   document.getElementById('meta').innerHTML =
     '时间：' + META.time +
     '　|　环境：headed chromium, viewport 1600x1000, 生产构建' +
-    '　|　数据：10000 行 × 40 列，滚动会话：无白屏内容跟随驱动（单程上限 6000px / ' + META.scrollDuration + 'ms）';
+    (META.refreshHz ? '，屏幕刷新率约 ' + META.refreshHz + 'Hz' : '') +
+    '　|　数据：10000 行 × 40 列，滚动会话：rAF 帧后驱动 scrollTop（两阶段：翻页 + 500/300ms 快速拖动，单方向上限 ' +
+    (META.maxScrollPx || 50000) + 'px）';
 
   // ---------------- 雷达图 ----------------
   var DIMS = [
     { key: 'renderMs', name: '渲染速度', lower: true },
     { key: 'usability.featureScore', name: '功能丰富度', lower: false },
-    { key: 'avgFps', name: '平均FPS', lower: false },
+    { key: 'smoothFps', name: '平滑FPS', lower: false },
     { key: 'contentUpdateRate', name: '内容更新频次', lower: false },
     { key: 'droppedFrames', name: '掉帧控制', lower: true },
     { key: 'easeOfUse.score', name: '易用性', lower: false },
@@ -563,11 +573,11 @@
     { key: 'domNodes', name: 'DOM节点数', lower: true },
     { key: 'scrollMethod', name: '滚动方式' },
     { key: 'scrolledPx', name: '实际滚动(px)' },
-    { key: 'pxPerSec', name: '无白屏速度(px/s)', lower: false },
+    { key: 'pxPerSec', name: '滚动速度(px/s)', lower: false },
     { key: 'contentUpdates', name: '内容更新次数' },
-    { key: 'contentUpdateRate', name: '内容更新率(次/s)', lower: false },
-    { key: 'smoothFps', name: '平滑FPS', lower: false },
-    { key: 'avgFps', name: '平均FPS(浏览器)', lower: false },
+    { key: 'contentUpdateRate', name: '内容更新率(帧/s)', lower: false },
+    { key: 'smoothFps', name: '平滑FPS(主指标)', lower: false },
+    { key: 'avgFps', name: '浏览器rAF FPS(诊断)', lower: false },
     { key: 'lowFps1pct', name: '1%low FPS', lower: false },
     { key: 'p99FrameMs', name: 'p99帧(ms)', lower: true },
     { key: 'worstFrameMs', name: '最差帧(ms)', lower: true },
@@ -606,10 +616,10 @@
     { key: 'firstPaintMs', name: '首次出现', unit: 'ms', lower: true },
     { key: 'domNodes', name: 'DOM节点数', unit: '个', lower: true },
     { key: 'renderLongTaskMs', name: '渲染长任务阻塞', unit: 'ms', lower: true },
-    { key: 'pxPerSec', name: '无白屏滚动速度', unit: 'px/s', lower: false },
-    { key: 'contentUpdateRate', name: '内容更新率', unit: '次/s', lower: false },
-    { key: 'smoothFps', name: '平滑 FPS（体感）', unit: 'fps', lower: false },
-    { key: 'avgFps', name: '浏览器平均 FPS（未修正）', unit: 'fps', lower: false },
+    { key: 'pxPerSec', name: '滚动速度', unit: 'px/s', lower: false },
+    { key: 'contentUpdateRate', name: '内容更新率', unit: '帧/s', lower: false },
+    { key: 'smoothFps', name: '平滑 FPS（主指标）', unit: 'fps', lower: false },
+    { key: 'avgFps', name: '浏览器平均 FPS（主线程诊断）', unit: 'fps', lower: false },
     { key: 'lowFps1pct', name: '1% low FPS', unit: 'fps', lower: false },
     { key: 'p99FrameMs', name: 'p99 帧耗时', unit: 'ms', lower: true },
     { key: 'worstFrameMs', name: '最差帧耗时', unit: 'ms', lower: true },

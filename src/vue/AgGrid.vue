@@ -8,7 +8,7 @@
         :column-defs="columnDefs"
         :row-data="tableData"
         :default-col-def="defaultColDef"
-        :animate-rows="true"
+        :animate-rows="false"
         :enable-cell-text-selection="true"
         :row-height="28"
         :header-height="28"

@@ -10,6 +10,7 @@
     </h2>
     <ul>
       <li>行高配置未找到</li>
+      <li>不支持左右固定列、列级横向虚拟滚动、单元格编辑、导出、合并单元格与区域选择（树形/展开行仅部分支持）</li>
     </ul>
 
     <Table
@@ -19,7 +20,7 @@
       :pagination="false"
       :bordered="{ cell: true }"
       :virtual-list-props="{ height: 600 }"
-      :scroll="{ x: 1000 }"
+      :scroll="{ x: scrollX }"
     ></Table>
   </div>
 </template>
@@ -29,6 +30,8 @@ import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 
 import '@arco-design/web-vue/es/table/style/index.js';
+
+const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);
 
 const columns = computed(() =>
   tableColumns.map(it => ({

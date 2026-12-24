@@ -3,16 +3,18 @@
  *
  * 测试项：
  *  1. 渲染性能：点击 Tab → 表格 DOM 稳定（含异步 chunk 加载）的耗时、首次出现时间、长任务阻塞
- *  2. 滚动性能：无白屏内容跟随驱动纵向滚动（仅当视口内容就绪才推进，全程不白屏）
- *     核心指标：无白屏滚动速度（px/s）；伴随指标：平均 FPS / 1% low FPS / 掉帧数 / 白屏率校验
+ *  2. 滚动性能：rAF 帧后宏任务驱动 scrollTop 纵向滚动（翻页 + 快速拖动两阶段，避免被组件库自身 rAF 滚动同步覆盖）
+ *     核心指标：平滑 FPS = min(浏览器 rAF FPS, 内容更新率)；
+ *     诊断指标：持久化滚动速度 / 1% low FPS / 掉帧数（帧耗时 > 1.5×实测刷新周期）/ 长任务
  *
  * 流程：rspack build 生产构建 → 内置静态服务器托管 dist → Playwright(headed chromium) 逐 Tab 测量
  *      → 生成 perf-results.json + perf-report.html(echarts 可视化) → 启动报告服务并自动打开浏览器
  *
  * 用法：npm run perf
+ * 调试：node perf/run-perf.mjs --only=revogrid,stk-table-vue --out=/tmp/perf-out --no-serve
  */
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,9 +33,28 @@ const SCROLL_ROUNDS = 2; // 正式测量轮数，取各指标中位数降低抖�
 const WARMUP_ROUNDS = 1; // 预热轮数（结果丢弃，消除 JIT 冷启动偏差）
 const RENDER_TIMEOUT = 10000; // 渲染稳定等待超时（ms）
 
+// 可选调试参数：--only=label1,label2 仅测指定表格；--out=dir 输出到指定目录；--no-serve 写完后不启动报告服务
+const CLI_ARGS = process.argv.slice(2);
+const ONLY_ARG = CLI_ARGS.find(a => a.startsWith('--only='));
+const ONLY_TABLES = ONLY_ARG
+  ? new Set(
+      ONLY_ARG.slice('--only='.length)
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean),
+    )
+  : null;
+const OUT_ARG = CLI_ARGS.find(a => a.startsWith('--out='));
+const OUT_DIR = OUT_ARG
+  ? path.resolve(OUT_ARG.slice('--out='.length))
+  : __dirname;
+const NO_SERVE = CLI_ARGS.includes('--no-serve');
+
 // 表格 label → npm 包名（用于读取实际安装版本，显示在报告标题中）
 const PACKAGE_OF = {
   'stk-table-vue': 'stk-table-vue',
+  'stk-table-vue-local': 'stk-table-vue-local',
+  'stk-table-vue-flash': 'stk-table-vue-flash',
   'vxe-table': 'vxe-table',
   'naive-ui': 'naive-ui',
   'element-plus': 'element-plus',
@@ -53,6 +74,8 @@ const PACKAGE_OF = {
 // 各表格官网链接
 const URL_MAP = {
   'stk-table-vue': 'https://ja-plus.github.io/stk-table-vue/',
+  'stk-table-vue-local': 'https://ja-plus.github.io/stk-table-vue/',
+  'stk-table-vue-flash': 'https://ja-plus.github.io/stk-table-vue/',
   'vxe-table': 'https://vxetable.cn/',
   'naive-ui': 'https://www.naiveui.com/',
   'element-plus': 'https://element-plus.org/',
@@ -86,6 +109,8 @@ const URL_MAP = {
 // 依据：各组件官方文档及实际 API 支持度
 const USABILITY = {
   'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
+  'stk-table-vue-local': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
+  'stk-table-vue-flash': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
   'element-plus': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 0.5, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
@@ -127,6 +152,8 @@ const USABILITY = {
 //   JS DOM = 纯 JavaScript 虚拟滚动封装，表格 UI 需自行实现
 const RENDER_TYPE = {
   'stk-table-vue': 'Vue DOM',
+  'stk-table-vue-local': 'Vue DOM',
+  'stk-table-vue-flash': 'Vue DOM',
   'vxe-table': 'Vue DOM',
   'naive-ui': 'Vue DOM',
   'element-plus': 'Vue DOM',
@@ -147,6 +174,14 @@ const EASE_OF_USE = {
   'stk-table-vue': {
     score: 4.5,
     note: '配置简洁、API 直观，文档完善，开箱即用',
+  },
+  'stk-table-vue-local': {
+    score: 4.5,
+    note: 'stk-table-vue 本地 perf/dom-renderer 分支构建版本，未开启 flash',
+  },
+  'stk-table-vue-flash': {
+    score: 4.5,
+    note: 'stk-table-vue 开启 flash（命令式 DOM tbody 渲染加速），需注册 useFlash feature，API 不变',
   },
   'vxe-table': { score: 3, note: '功能全面但配置项繁多，文档庞大，学习成本高' },
   'naive-ui': { score: 4.5, note: '类型提示完善、文档清晰，虚拟表格开箱即用' },
@@ -311,8 +346,10 @@ const waitRenderStable = async timeoutMs => {
 };
 
 // 滚动会话：拆分为 scroll 与 drag 两个阶段，每个阶段都是“向下滚动一段距离后再回到原位”
-// 阶段 1：scrollTop 每帧一页；阶段 2：500ms 超快拖动到底再回顶
-// 核心指标 = 合并两个阶段的 FPS/1%low/掉帧数；实际滚动距离为各阶段绝对位移之和
+// 阶段 1：每帧一页；阶段 2：500ms 超快拖动到底再回顶
+// 核心指标 = 合并两个阶段的 FPS/内容更新率/1%low/掉帧数；实际滚动距离为各阶段持久化的绝对位移之和
+// 公平性：scrollTop 赋值放到 rAF 回调全部执行后的宏任务中（setTimeout 0），
+// 避免与 RevoGrid 等库自身在 rAF 中回写/同步 scrollTop 的逻辑打架被覆盖；
 // canvas 类表格（如 VTable）没有可滚动 DOM，退化为 wheel 事件驱动
 const runScrollSession = args => {
   const { maxScrollPx } = args;
@@ -320,12 +357,16 @@ const runScrollSession = args => {
   // contentFrames = 发生 DOM 内容变化的帧数：throttle/异步渲染的表格浏览器帧率虚高，
   // 但真正重绘可见行的帧少，用它可以修正出反映体感的“平滑 FPS”
   const startCollect = () => {
+    const SKIP_FRAMES = 5; // 与 frameStats 丢弃开头帧数保持一致，内容更新率与 FPS 使用同一时间窗口
     const frames = [];
     let last;
     let stopped = false;
     let mutations = 0;
     let lastMutations = 0;
     let contentFrames = 0;
+    const panelRoot = getPanelRoot() || document.body;
+    const hasCanvas = !!panelRoot.querySelector('canvas');
+    let lastCanvasDraws = window.__perfCanvasDraws || 0;
     const observer = new MutationObserver(() => {
       mutations++;
     });
@@ -351,15 +392,23 @@ const runScrollSession = args => {
       };
       walk(root);
     };
-    observeAll(getPanelRoot() || document.body);
+    observeAll(panelRoot);
     const loop = t => {
       if (stopped) return;
-      if (last != null) frames.push(t - last);
-      last = t;
-      if (mutations !== lastMutations) {
-        contentFrames++;
-        lastMutations = mutations;
+      const domChanged = mutations !== lastMutations;
+      if (domChanged) lastMutations = mutations;
+      // canvas 内容变化通过包装绘制调用来识别（clearRect / WebGL draw 等），
+      // 不再简单把 canvas 表格的内容更新率等同于 rAF 帧率，从而能识别 canvas 重绘节流
+      const canvasDraws = window.__perfCanvasDraws || 0;
+      const canvasChanged = canvasDraws !== lastCanvasDraws;
+      lastCanvasDraws = canvasDraws;
+      const changed = hasCanvas ? canvasChanged : domChanged;
+      if (last != null) {
+        const idx = frames.length;
+        frames.push(t - last);
+        if (idx >= SKIP_FRAMES && changed) contentFrames++;
       }
+      last = t;
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -368,12 +417,6 @@ const runScrollSession = args => {
       stop: () => {
         stopped = true;
         observer.disconnect();
-        // canvas 表格（VTable、canvas-vue-table）主体内容在 canvas 上逐帧重绘，
-        // DOM mutation 仅来自 wrapper transform 或 overlay 等辅助元素，严重低于实际重绘频次。
-        // 只要面板内存在 canvas，内容更新次数应以帧数为准（内容更新率 ≈ 帧率）
-        if (getPanelRoot()?.querySelector('canvas')) {
-          return frames.length;
-        }
         return contentFrames;
       },
     };
@@ -427,75 +470,73 @@ const runScrollSession = args => {
   // 查找可滚动容器；canvas 表格通常没有可滚动 DOM
   const el = findScrollContainer();
 
-  const phaseScrollPage = () =>
+  // 等当前帧所有 rAF 回调（含库自身的滚动同步回调）执行完，再在随后的宏任务里改 scrollTop
+  const afterFrame = () =>
     new Promise(resolve => {
-      if (!el) return resolve({ method: 'scroll', moved: 0 });
-      const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
-      if (max <= 0) return resolve({ method: 'no-scroll', moved: 0 });
-      el.scrollTop = 0;
-      const viewH = el.clientHeight || 600;
-      const stepPx = Math.round(viewH);
-      const pagesPerDirection = 4;
-      let dist = 0;
-      let prevTop = 0;
-      let moved = 0;
-      let frame = 0;
-      const totalFrames = pagesPerDirection * 2;
-
-      const step = () => {
-        if (frame >= totalFrames) {
-          return resolve({ method: 'scroll', moved });
-        }
-        const goingDown = frame < pagesPerDirection;
-        if (goingDown) {
-          dist = Math.min(dist + stepPx, max);
-        } else {
-          dist = Math.max(dist - stepPx, 0);
-        }
-        el.scrollTop = dist;
-        const top = el.scrollTop;
-        moved += Math.abs(top - prevTop);
-        prevTop = top;
-        frame++;
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+      requestAnimationFrame(() => setTimeout(resolve, 0));
     });
 
-  const phaseDrag = () =>
-    new Promise(resolve => {
-      if (!el) return resolve({ method: 'drag', moved: 0 });
-      const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
-      if (max <= 0) return resolve({ method: 'no-scroll', moved: 0 });
-      el.scrollTop = 0;
-      const downDuration = 500;
-      const upDuration = 300;
-      const start = performance.now();
-      let prevTop = 0;
-      let moved = 0;
+  const phaseScrollPage = async () => {
+    if (!el) return { method: 'scroll', moved: 0 };
+    const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
+    if (max <= 0) return { method: 'no-scroll', moved: 0 };
+    el.scrollTop = 0;
+    const viewH = el.clientHeight || 600;
+    const stepPx = Math.round(viewH);
+    const pagesPerDirection = 4;
+    let dist = 0;
+    let prevTop = el.scrollTop;
+    let moved = 0;
+    let frame = 0;
+    const totalFrames = pagesPerDirection * 2;
 
-      const animate = () => {
-        const now = performance.now();
-        const downT = Math.min((now - start) / downDuration, 1);
-        if (downT < 1) {
-          el.scrollTop = Math.round(max * downT);
-          const top = el.scrollTop;
-          moved += Math.abs(top - prevTop);
-          prevTop = top;
-          return requestAnimationFrame(animate);
-        }
+    while (frame < totalFrames) {
+      await afterFrame();
+      const goingDown = frame < pagesPerDirection;
+      if (goingDown) {
+        dist = Math.min(dist + stepPx, max);
+      } else {
+        dist = Math.max(dist - stepPx, 0);
+      }
+      el.scrollTop = dist;
+      const top = el.scrollTop;
+      moved += Math.abs(top - prevTop);
+      prevTop = top;
+      frame++;
+    }
+    return { method: 'scroll', moved };
+  };
+
+  const phaseDrag = async () => {
+    if (!el) return { method: 'drag', moved: 0 };
+    const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
+    if (max <= 0) return { method: 'no-scroll', moved: 0 };
+    el.scrollTop = 0;
+    const downDuration = 500;
+    const upDuration = 300;
+    const start = performance.now();
+    let prevTop = el.scrollTop;
+    let moved = 0;
+
+    for (;;) {
+      await afterFrame();
+      const now = performance.now();
+      const downT = Math.min((now - start) / downDuration, 1);
+      let target;
+      if (downT < 1) {
+        target = Math.round(max * downT);
+      } else {
         const upT = Math.min((now - (start + downDuration)) / upDuration, 1);
-        if (upT < 1) {
-          el.scrollTop = Math.round(max * (1 - upT));
-          const top = el.scrollTop;
-          moved += Math.abs(top - prevTop);
-          prevTop = top;
-          return requestAnimationFrame(animate);
-        }
-        resolve({ method: 'drag', moved });
-      };
-      requestAnimationFrame(animate);
-    });
+        if (upT >= 1) break;
+        target = Math.round(max * (1 - upT));
+      }
+      el.scrollTop = target;
+      const top = el.scrollTop;
+      moved += Math.abs(top - prevTop);
+      prevTop = top;
+    }
+    return { method: 'drag', moved };
+  };
 
   // canvas 表格（如 VTable）无可滚动 DOM：通过合成 wheel 事件驱动其内部滚动重绘
   const phaseCanvasWheel = () =>
@@ -554,10 +595,11 @@ const runScrollSession = args => {
 // ---------------- 统计 ----------------
 const median = arr => {
   const s = [...arr].sort((a, b) => a - b);
-  return s[Math.floor(s.length / 2)];
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
-function frameStats(frames) {
+function frameStats(frames, refreshMs = 1000 / 60) {
   // 丢弃开头 5 帧：rAF 启动瞬间及驱动函数刚执行的抖动；会话过短无有效样本时返回 null
   frames = frames.slice(5);
   if (!frames.length) return null;
@@ -571,7 +613,9 @@ function frameStats(frames) {
   const worstN = Math.max(1, Math.floor(frames.length * 0.01));
   const worstAvg = sorted.slice(0, worstN).reduce((a, b) => a + b, 0) / worstN;
   const lowFps = 1000 / worstAvg;
-  const dropped = frames.filter(f => f > 33.4).length;
+  // 掉帧判定：帧耗时超过 1.5 个屏幕刷新周期（60Hz 下约 25ms，能覆盖 33.3ms 的单次漏帧）
+  const dropThreshold = refreshMs * 1.5;
+  const dropped = frames.filter(f => f > dropThreshold).length;
   return {
     frames: frames.length,
     avgFps: +avgFps.toFixed(1),
@@ -602,6 +646,63 @@ async function main() {
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
   await page.waitForSelector('.tab-btn');
 
+  // 测量屏幕刷新周期（取样本 25 分位，避免偶发慢帧把基线抬高），用于掉帧判定
+  await page.waitForTimeout(500);
+  const refreshMs = await page.evaluate(
+    () =>
+      new Promise(resolve => {
+        const samples = [];
+        let last;
+        const loop = t => {
+          if (last != null) samples.push(t - last);
+          last = t;
+          if (samples.length >= 40) {
+            samples.sort((a, b) => a - b);
+            const v = samples[Math.floor(samples.length * 0.25)];
+            resolve(v > 0 ? v : 1000 / 60);
+            return;
+          }
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }),
+  );
+  console.log(
+    `  屏幕刷新周期约 ${refreshMs.toFixed(2)}ms（${Math.round(1000 / refreshMs)}Hz）`,
+  );
+
+  // 安装 canvas 绘制计数钩子：用于统计 canvas 表格真实重绘帧，而不是直接等同于 rAF 帧数
+  await page.evaluate(() => {
+    if (window.__perfCanvasHooked) return;
+    window.__perfCanvasHooked = true;
+    window.__perfCanvasDraws = 0;
+    const wrap = (proto, methods) => {
+      if (!proto) return;
+      for (const name of methods) {
+        const orig = proto[name];
+        if (typeof orig !== 'function' || orig.__perfWrapped) continue;
+        const wrapped = function (...args) {
+          window.__perfCanvasDraws++;
+          return orig.apply(this, args);
+        };
+        wrapped.__perfWrapped = true;
+        proto[name] = wrapped;
+      }
+    };
+    // 只包裹每帧清屏/提交像素及 WebGL 绘制入口，避免包裹 fillText/fillRect 等高频调用引入明显开销
+    wrap(window.CanvasRenderingContext2D?.prototype, [
+      'clearRect',
+      'putImageData',
+    ]);
+    wrap(window.OffscreenCanvasRenderingContext2D?.prototype, [
+      'clearRect',
+      'putImageData',
+    ]);
+    const glMethods = ['clear', 'drawArrays', 'drawElements'];
+    wrap(window.WebGLRenderingContext?.prototype, glMethods);
+    wrap(window.WebGL2RenderingContext?.prototype, glMethods);
+  });
+
   // 安装 longtask 观察器
   await page.evaluate(() => {
     window.__longTasks = [];
@@ -617,6 +718,10 @@ async function main() {
   // 预检测：跳过没有真实表格组件的 tab
   const skip = new Set();
   for (let i = 0; i < buttons.length; i++) {
+    if (ONLY_TABLES && !ONLY_TABLES.has(labels[i].trim())) {
+      skip.add(i);
+      continue;
+    }
     await buttons[i].click();
     await page.waitForTimeout(300);
     const hasTable = await page.evaluate(() => {
@@ -646,6 +751,7 @@ async function main() {
   for (let i = 0; i < buttons.length; i++) {
     if (skip.has(i)) continue;
     const label = labels[i].trim();
+    if (ONLY_TABLES && !ONLY_TABLES.has(label)) continue;
     const version = await versionOf(label);
     process.stdout.write(`  测试 ${label.padEnd(16)}`);
 
@@ -655,10 +761,11 @@ async function main() {
     );
 
     // --- 渲染测试 ---
-    const t0 = Date.now();
+    // 使用单调时钟，避免系统时间校正导致 renderMs 出现负数
+    const t0 = performance.now();
     await buttons[i].click();
     const render = await page.evaluate(waitRenderStable, RENDER_TIMEOUT);
-    const renderMs = Date.now() - t0;
+    const renderMs = Math.round(performance.now() - t0);
     const ltRender = await page.evaluate(() => window.__longTasks.slice());
 
     // --- 滚动测试：预热 + 多轮采样，各指标取中位数降低抖动 ---
@@ -666,7 +773,6 @@ async function main() {
     let method = 'none';
     let moved = 0;
     const roundStats = [];
-    const roundBlanks = [];
     const roundPxs = [];
     const roundContentUpdates = [];
     const roundContentUpdateRates = [];
@@ -679,11 +785,10 @@ async function main() {
       });
       method = s.method;
       moved = Math.max(moved, s.moved);
-      if (typeof s.blankPct === 'number') roundBlanks.push(s.blankPct);
       if (typeof s.pxPerSec === 'number') roundPxs.push(s.pxPerSec);
       const lt = await page.evaluate(() => window.__longTasks.slice());
       if (round >= WARMUP_ROUNDS) {
-        const fs = frameStats(s.frames);
+        const fs = frameStats(s.frames, refreshMs);
         roundStats.push(fs);
         ltScrollAll.push(...lt);
         if (typeof s.contentUpdates === 'number') {
@@ -717,21 +822,34 @@ async function main() {
 
     const sum = arr => Math.round(arr.reduce((a, b) => a + b, 0));
     const usability = USABILITY[label] || {
-  fixed: 0,
-  rowHeight: 0,
-  hVirtual: 0,
-  width: 0,
-  filtering: 0,
-  sorting: 0,
-  editing: 0,
-  export: 0,
-};
-usability.noBlank = usability.noBlank !== undefined
-  ? usability.noBlank
-  : (roundBlanks.length === 0 ? 1 : 0);
-// 计算功能丰富度总分（12 个维度，满分 12 分）
-const FEATURE_KEYS = ['fixed', 'rowHeight', 'hVirtual', 'width', 'filtering', 'sorting', 'editing', 'export', 'treeExpand', 'cellMerge', 'headerGroup', 'rangeSelection'];
-usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k]) || 0), 0);
+      fixed: 0,
+      rowHeight: 0,
+      hVirtual: 0,
+      width: 0,
+      filtering: 0,
+      sorting: 0,
+      editing: 0,
+      export: 0,
+    };
+    // 计算功能丰富度总分（12 个维度，满分 12 分）
+    const FEATURE_KEYS = [
+      'fixed',
+      'rowHeight',
+      'hVirtual',
+      'width',
+      'filtering',
+      'sorting',
+      'editing',
+      'export',
+      'treeExpand',
+      'cellMerge',
+      'headerGroup',
+      'rangeSelection',
+    ];
+    usability.featureScore = FEATURE_KEYS.reduce(
+      (s, k) => s + (Number(usability[k]) || 0),
+      0,
+    );
     // 平滑 FPS = min(浏览器帧率, 内容更新帧率)：被 throttle 的表格内容更新少，体感帧率被拉低
     const contentUpdateRateVal = roundContentUpdateRates.length
       ? +median(roundContentUpdateRates).toFixed(1)
@@ -752,7 +870,6 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
       scrollMethod: method,
       scrolledPx: Math.round(moved),
       pxPerSec: roundPxs.length ? Math.round(median(roundPxs)) : '-',
-      blankPct: roundBlanks.length ? +median(roundBlanks).toFixed(1) : '-',
       contentUpdates:
         roundContentUpdates.length ? Math.round(median(roundContentUpdates)) : '-',
       contentUpdateRate: contentUpdateRateVal ?? '-',
@@ -770,7 +887,7 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
     });
     const r = results[results.length - 1];
     console.log(
-      ` 渲染 ${r.renderMs}ms | 无白屏速度 ${r.pxPerSec}px/s | 平滑 ${r.smoothFps}fps（浏览器 ${r.avgFps}fps / 内容更新 ${r.contentUpdateRate}/s）| 1%low ${r.lowFps1pct}fps`,
+      ` 渲染 ${r.renderMs}ms | 滚动速度 ${r.pxPerSec}px/s | 平滑 ${r.smoothFps}fps（浏览器 ${r.avgFps}fps / 内容更新 ${r.contentUpdateRate}/s）| 掉帧 ${r.droppedFrames} | 1%low ${r.lowFps1pct}fps`,
     );
   }
 
@@ -787,8 +904,7 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
       '渲染长任务(ms)': r.renderLongTaskMs,
       滚动方式: r.scrollMethod,
       '实际滚动(px)': r.scrolledPx,
-      '无白屏速度(px/s)': r.pxPerSec,
-      '白屏率(%)': r.blankPct,
+      '滚动速度(px/s)': r.pxPerSec,
       内容更新次数: r.contentUpdates,
       内容更新率: r.contentUpdateRate,
       平滑FPS: r.smoothFps,
@@ -834,9 +950,9 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
     `  易用性·主观评分: 平均 ${easeAvg}/5（最高 ${Math.max(...results.map(r => r.easeOfUse?.score || 0))}）`,
   );
 
-  const jsonPath = path.join(__dirname, 'perf-results.json');
-  const reportPath = path.join(__dirname, 'perf-report.html');
-  const { writeFile } = await import('node:fs/promises');
+  await mkdir(OUT_DIR, { recursive: true });
+  const jsonPath = path.join(OUT_DIR, 'perf-results.json');
+  const reportPath = path.join(OUT_DIR, 'perf-report.html');
   await writeFile(jsonPath, JSON.stringify(results, null, 2), 'utf-8');
 
   // 由模板生成 HTML 报告（内联数据，单文件即可打开）
@@ -851,11 +967,14 @@ usability.featureScore = FEATURE_KEYS.reduce((s, k) => s + (Number(usability[k])
       JSON.stringify({
         time: new Date().toLocaleString(),
         scrollDuration: SCROLL_DURATION,
+        maxScrollPx: MAX_SCROLL_PX,
+        refreshHz: Math.round(1000 / refreshMs),
       }),
     );
   await writeFile(reportPath, html, 'utf-8');
   console.log(`原始数据: ${jsonPath}`);
   console.log(`HTML 报告: ${reportPath}`);
+  if (NO_SERVE) return;
 
   // ---------------- 启动报告服务并打开浏览器 ----------------
   const reportServer = createServer(async (req, res) => {

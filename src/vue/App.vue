@@ -14,6 +14,18 @@ const tabs = [
     comp: defineAsyncComponent(() => import('./StkTable.vue')),
   },
   {
+    key: 'stk-table-local',
+    label: 'stk-table-vue-local',
+    pkg: 'stk-table-vue-local',
+    comp: defineAsyncComponent(() => import('./StkTableLocal.vue')),
+  },
+  {
+    key: 'stk-table-flash',
+    label: 'stk-table-vue-flash',
+    pkg: 'stk-table-vue-flash',
+    comp: defineAsyncComponent(() => import('./StkTableFlash.vue')),
+  },
+  {
     key: 'vxe-table',
     label: 'vxe-table',
     pkg: 'vxe-table',
