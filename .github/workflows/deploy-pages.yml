@@ -38,6 +38,17 @@ jobs:
         with:
           version: 9
 
+      # package.json 的 stk-table-vue-flash 依赖 file:../stk-table-vue，
+      # CI 中先拉取并构建 perf/dom-renderer 分支产物，模拟本地目录依赖
+      - name: Checkout stk-table-vue (perf/dom-renderer)
+        run: git clone --depth 1 --branch perf/dom-renderer https://github.com/ja-plus/stk-table-vue.git ../stk-table-vue
+
+      - name: Build stk-table-vue Flash artifact
+        run: |
+          cd ../stk-table-vue
+          pnpm install --ignore-workspace --frozen-lockfile
+          npm run build
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
