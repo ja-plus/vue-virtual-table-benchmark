@@ -5,8 +5,7 @@ Vue 各表格组件库渲染与虚拟滚动性能对比基准测试。
 被测表格：
 
 * stk-table-vue（npm 正式包，未开启 flash）
-* stk-table-vue-local（本地 `../stk-table-vue` 的 `perf/dom-renderer` 分支构建，未开启 flash）
-* stk-table-vue-flash（stk-table-vue 开启 `flash` 渲染加速）
+* stk-table-vue-flash（本地 `../stk-table-vue` 的 `perf/dom-renderer` 分支产物，开启 `flash` 渲染加速）
 * element-plus
 * ant-design-vue
 * vxe-table
@@ -48,7 +47,7 @@ npm run dev
 npm run perf
 ```
 
-流程：rspack 生产构建 → Playwright(headed chromium) 逐表格测量渲染耗时与滚动流畅度（rAF 帧后驱动 scrollTop，避免覆盖组件库自身的 rAF 滚动同步；DOM 内容更新通过 MutationObserver 统计，canvas 表格通过绘制调用计数统计重绘帧；核心指标为平滑 FPS / 内容更新率 / 掉帧）→ 生成 `perf/perf-results.json` 与 `perf/perf-report.html`（echarts 可视化报告）。
+流程：rspack 生产构建 → Playwright(headed chromium) 逐表格测量渲染耗时与滚动流畅度（rAF 帧后驱动 scrollTop，避免覆盖组件库自身的 rAF 滚动同步；DOM 内容更新通过 MutationObserver 统计，canvas 表格通过绘制调用计数统计重绘帧；核心指标为平滑 FPS / 内容更新率 / 掉帧率）→ 生成 `perf/perf-results.json` 与 `perf/perf-report.html`（echarts 可视化报告）。
 
 调试选项：`npm run perf -- --only=revogrid,stk-table-vue` 仅测指定表格，`--out=/tmp/perf-out` 指定输出目录，`--no-serve` 写完报告后不启动本地报告服务。
 

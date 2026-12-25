@@ -5,7 +5,7 @@
  *  1. 渲染性能：点击 Tab → 表格 DOM 稳定（含异步 chunk 加载）的耗时、首次出现时间、长任务阻塞
  *  2. 滚动性能：rAF 帧后宏任务驱动 scrollTop 纵向滚动（翻页 + 快速拖动两阶段，避免被组件库自身 rAF 滚动同步覆盖）
  *     核心指标：平滑 FPS = min(浏览器 rAF FPS, 内容更新率)；
- *     诊断指标：持久化滚动速度 / 1% low FPS / 掉帧数（帧耗时 > 1.5×实测刷新周期）/ 长任务
+ *     诊断指标：持久化滚动速度 / 1% low FPS / 掉帧率（按实测刷新周期折算漏帧）/ 长任务
  *
  * 流程：rspack build 生产构建 → 内置静态服务器托管 dist → Playwright(headed chromium) 逐 Tab 测量
  *      → 生成 perf-results.json + perf-report.html(echarts 可视化) → 启动报告服务并自动打开浏览器
@@ -53,7 +53,6 @@ const NO_SERVE = CLI_ARGS.includes('--no-serve');
 // 表格 label → npm 包名（用于读取实际安装版本，显示在报告标题中）
 const PACKAGE_OF = {
   'stk-table-vue': 'stk-table-vue',
-  'stk-table-vue-local': 'stk-table-vue-local',
   'stk-table-vue-flash': 'stk-table-vue-flash',
   'vxe-table': 'vxe-table',
   'naive-ui': 'naive-ui',
@@ -74,7 +73,6 @@ const PACKAGE_OF = {
 // 各表格官网链接
 const URL_MAP = {
   'stk-table-vue': 'https://ja-plus.github.io/stk-table-vue/',
-  'stk-table-vue-local': 'https://ja-plus.github.io/stk-table-vue/',
   'stk-table-vue-flash': 'https://ja-plus.github.io/stk-table-vue/',
   'vxe-table': 'https://vxetable.cn/',
   'naive-ui': 'https://www.naiveui.com/',
@@ -109,7 +107,6 @@ const URL_MAP = {
 // 依据：各组件官方文档及实际 API 支持度
 const USABILITY = {
   'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'stk-table-vue-local': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'stk-table-vue-flash': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
@@ -152,7 +149,6 @@ const USABILITY = {
 //   JS DOM = 纯 JavaScript 虚拟滚动封装，表格 UI 需自行实现
 const RENDER_TYPE = {
   'stk-table-vue': 'Vue DOM',
-  'stk-table-vue-local': 'Vue DOM',
   'stk-table-vue-flash': 'Vue DOM',
   'vxe-table': 'Vue DOM',
   'naive-ui': 'Vue DOM',
@@ -174,10 +170,6 @@ const EASE_OF_USE = {
   'stk-table-vue': {
     score: 4.5,
     note: '配置简洁、API 直观，文档完善，开箱即用',
-  },
-  'stk-table-vue-local': {
-    score: 4.5,
-    note: 'stk-table-vue 本地 perf/dom-renderer 分支构建版本，未开启 flash',
   },
   'stk-table-vue-flash': {
     score: 4.5,
@@ -347,7 +339,7 @@ const waitRenderStable = async timeoutMs => {
 
 // 滚动会话：拆分为 scroll 与 drag 两个阶段，每个阶段都是“向下滚动一段距离后再回到原位”
 // 阶段 1：每帧一页；阶段 2：500ms 超快拖动到底再回顶
-// 核心指标 = 合并两个阶段的 FPS/内容更新率/1%low/掉帧数；实际滚动距离为各阶段持久化的绝对位移之和
+// 核心指标 = 合并两个阶段的 FPS/内容更新率/1%low/掉帧率；实际滚动距离为各阶段持久化的绝对位移之和
 // 公平性：scrollTop 赋值放到 rAF 回调全部执行后的宏任务中（setTimeout 0），
 // 避免与 RevoGrid 等库自身在 rAF 中回写/同步 scrollTop 的逻辑打架被覆盖；
 // canvas 类表格（如 VTable）没有可滚动 DOM，退化为 wheel 事件驱动
@@ -613,16 +605,25 @@ function frameStats(frames, refreshMs = 1000 / 60) {
   const worstN = Math.max(1, Math.floor(frames.length * 0.01));
   const worstAvg = sorted.slice(0, worstN).reduce((a, b) => a + b, 0) / worstN;
   const lowFps = 1000 / worstAvg;
-  // 掉帧判定：帧耗时超过 1.5 个屏幕刷新周期（60Hz 下约 25ms，能覆盖 33.3ms 的单次漏帧）
-  const dropThreshold = refreshMs * 1.5;
-  const dropped = frames.filter(f => f > dropThreshold).length;
+  // 掉帧率：按实测刷新周期把每帧折算成“漏过的 vsync 数”，
+  // 长时间阻塞的一帧（如 358ms@60Hz）会记为漏约 20 个周期，而不是只记 1 次掉帧；
+  // 使用比例而非绝对次数，避免慢表格因 rAF 回调少、采样帧数少而显得掉帧更少。
+  // 例：60Hz 下 33.4ms 的帧漏约 1 个周期，16.7ms 的帧漏 0 个周期。
+  const missedFrames = frames.reduce(
+    (sum, f) => sum + Math.max(0, f / refreshMs - 1),
+    0,
+  );
+  const droppedPct =
+    frames.length + missedFrames > 0
+      ? (missedFrames / (frames.length + missedFrames)) * 100
+      : 0;
   return {
     frames: frames.length,
     avgFps: +avgFps.toFixed(1),
     lowFps1pct: +lowFps.toFixed(1),
     p99FrameMs: +p99.toFixed(1),
     worstFrameMs: +worst.toFixed(1),
-    dropped,
+    droppedPct: +droppedPct.toFixed(1),
     scrollDuration: +total.toFixed(0),
   };
 }
@@ -808,7 +809,7 @@ async function main() {
           lowFps1pct: +median(valid.map(s => s.lowFps1pct)).toFixed(1),
           p99FrameMs: +median(valid.map(s => s.p99FrameMs)).toFixed(1),
           worstFrameMs: +median(valid.map(s => s.worstFrameMs)).toFixed(1),
-          dropped: Math.round(median(valid.map(s => s.dropped))),
+          droppedPct: +median(valid.map(s => s.droppedPct)).toFixed(1),
         }
       : null;
     const ltScroll = ltScrollAll;
@@ -878,7 +879,7 @@ async function main() {
       lowFps1pct: stats?.lowFps1pct ?? '-',
       p99FrameMs: stats?.p99FrameMs ?? '-',
       worstFrameMs: stats?.worstFrameMs ?? '-',
-      droppedFrames: stats?.dropped ?? '-',
+      droppedPct: stats?.droppedPct ?? '-',
       scrollLongTaskMs: sum(ltScroll),
       heapDeltaMB: +((heap1 - heap0) / 1048576).toFixed(1),
       timeout: render.timeout,
@@ -887,7 +888,7 @@ async function main() {
     });
     const r = results[results.length - 1];
     console.log(
-      ` 渲染 ${r.renderMs}ms | 滚动速度 ${r.pxPerSec}px/s | 平滑 ${r.smoothFps}fps（浏览器 ${r.avgFps}fps / 内容更新 ${r.contentUpdateRate}/s）| 掉帧 ${r.droppedFrames} | 1%low ${r.lowFps1pct}fps`,
+      ` 渲染 ${r.renderMs}ms | 滚动速度 ${r.pxPerSec}px/s | 平滑 ${r.smoothFps}fps（浏览器 ${r.avgFps}fps / 内容更新 ${r.contentUpdateRate}/s）| 掉帧率 ${r.droppedPct}% | 1%low ${r.lowFps1pct}fps`,
     );
   }
 
@@ -912,7 +913,7 @@ async function main() {
       '1%low FPS': r.lowFps1pct,
       'p99帧(ms)': r.p99FrameMs,
       '最差帧(ms)': r.worstFrameMs,
-      掉帧数: r.droppedFrames,
+      '掉帧率(%)': r.droppedPct,
       '滚动长任务(ms)': r.scrollLongTaskMs,
       '堆增量(MB)': r.heapDeltaMB,
       '功能丰富度(x/12)':

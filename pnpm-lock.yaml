@@ -59,9 +59,6 @@ importers:
       stk-table-vue-flash:
         specifier: file:../stk-table-vue
         version: stk-table-vue@file:../stk-table-vue
-      stk-table-vue-local:
-        specifier: file:../stk-table-vue
-        version: stk-table-vue@file:../stk-table-vue
       tdesign-vue-next:
         specifier: 1.21.1
         version: 1.21.1(vue@3.5.47(typescript@5.9.2))
