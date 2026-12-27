@@ -20,6 +20,12 @@ const tabs = [
     comp: defineAsyncComponent(() => import('./StkTableFlash.vue')),
   },
   {
+    key: 'stk-table-vapor',
+    label: 'stk-table-vue-vapor',
+    pkg: 'stk-table-vue-vapor',
+    comp: defineAsyncComponent(() => import('./StkTableVapor.vue')),
+  },
+  {
     key: 'vxe-table',
     label: 'vxe-table',
     pkg: 'vxe-table',

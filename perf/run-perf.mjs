@@ -54,6 +54,7 @@ const NO_SERVE = CLI_ARGS.includes('--no-serve');
 const PACKAGE_OF = {
   'stk-table-vue': 'stk-table-vue',
   'stk-table-vue-flash': 'stk-table-vue-flash',
+  'stk-table-vue-vapor': 'stk-table-vue-vapor',
   'vxe-table': 'vxe-table',
   'naive-ui': 'naive-ui',
   'element-plus': 'element-plus',
@@ -74,6 +75,7 @@ const PACKAGE_OF = {
 const URL_MAP = {
   'stk-table-vue': 'https://ja-plus.github.io/stk-table-vue/',
   'stk-table-vue-flash': 'https://ja-plus.github.io/stk-table-vue/',
+  'stk-table-vue-vapor': 'https://ja-plus.github.io/stk-table-vue/',
   'vxe-table': 'https://vxetable.cn/',
   'naive-ui': 'https://www.naiveui.com/',
   'element-plus': 'https://element-plus.org/',
@@ -108,6 +110,7 @@ const URL_MAP = {
 const USABILITY = {
   'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'stk-table-vue-flash': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
+  'stk-table-vue-vapor': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
   'element-plus': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 0.5, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
@@ -144,12 +147,14 @@ const USABILITY = {
 // 过程中的主观体验评价，评估维度：配置复杂度 / 文档质量 / 类型提示与 API 设计 / 开箱即用程度
 // 渲染方式分类：
 //   Vue DOM = Vue 组件，DOM 渲染单元格
+//   Vue Vapor = Vue 3.6 Vapor 模式编译，细粒度响应式直接更新 DOM 单元格
 //   Canvas = Canvas 直接绘制（无 DOM 单元格）
 //   Web Component = 基于 Web Component 原生标准
 //   JS DOM = 纯 JavaScript 虚拟滚动封装，表格 UI 需自行实现
 const RENDER_TYPE = {
   'stk-table-vue': 'Vue DOM',
   'stk-table-vue-flash': 'Vue DOM',
+  'stk-table-vue-vapor': 'Vue Vapor',
   'vxe-table': 'Vue DOM',
   'naive-ui': 'Vue DOM',
   'element-plus': 'Vue DOM',
@@ -174,6 +179,10 @@ const EASE_OF_USE = {
   'stk-table-vue-flash': {
     score: 4.5,
     note: 'stk-table-vue 开启 flash（命令式 DOM tbody 渲染加速），需注册 useFlash feature，API 不变',
+  },
+  'stk-table-vue-vapor': {
+    score: 4.5,
+    note: 'stk-table-vue 的 Vue 3.6 Vapor 模式分支（细粒度响应式直接更新 DOM），API 不变',
   },
   'vxe-table': { score: 3, note: '功能全面但配置项繁多，文档庞大，学习成本高' },
   'naive-ui': { score: 4.5, note: '类型提示完善、文档清晰，虚拟表格开箱即用' },

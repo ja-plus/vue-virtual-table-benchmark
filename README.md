@@ -6,6 +6,7 @@ Vue 各表格组件库渲染与虚拟滚动性能对比基准测试。
 
 * stk-table-vue（npm 正式包，未开启 flash）
 * stk-table-vue-flash（本地 `../stk-table-vue` 的 `perf/dom-renderer` 分支产物，开启 `flash` 渲染加速）
+* stk-table-vue-vapor（本地 `../stk-table-vue-vapor` 的 `vapor` 分支产物，Vue 3.6 Vapor 模式编译）
 * element-plus
 * ant-design-vue
 * vxe-table

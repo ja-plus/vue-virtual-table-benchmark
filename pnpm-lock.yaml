@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@arco-design/web-vue':
         specifier: 2.59.0
-        version: 2.59.0(vue@3.5.47(typescript@5.9.2))
+        version: 2.59.0(vue@3.6.0-rc.20(typescript@5.9.2))
       '@primeuix/themes':
         specifier: ^3.1.1
         version: 3.1.1
@@ -19,37 +19,37 @@ importers:
         version: 4.33.0
       '@simple-table/vue':
         specifier: ^4.3.4
-        version: 4.3.4(vue@3.5.47(typescript@5.9.2))
+        version: 4.3.4(vue@3.6.0-rc.20(typescript@5.9.2))
       '@surely-vue/table':
         specifier: ^5.1.6
-        version: 5.1.6(vue@3.5.47(typescript@5.9.2))
+        version: 5.1.6(vue@3.6.0-rc.20(typescript@5.9.2))
       '@tanstack/vue-virtual':
         specifier: ^3.14.0
-        version: 3.14.0(vue@3.5.47(typescript@5.9.2))
+        version: 3.14.0(vue@3.6.0-rc.20(typescript@5.9.2))
       '@visactor/vtable':
         specifier: ^1.26.9
         version: 1.26.9
       '@vxe-ui/core':
         specifier: 4.5.18
-        version: 4.5.18(vue@3.5.47(typescript@5.9.2))
+        version: 4.5.18(vue@3.6.0-rc.20(typescript@5.9.2))
       ag-grid-community:
         specifier: ^37.0.0
         version: 37.0.0
       ag-grid-vue3:
         specifier: ^37.0.0
-        version: 37.0.0(vue@3.5.47(typescript@5.9.2))
+        version: 37.0.0(vue@3.6.0-rc.20(typescript@5.9.2))
       canvas-vue-table:
         specifier: ^0.1.3
-        version: 0.1.3(vue@3.5.47(typescript@5.9.2))
+        version: 0.1.3(vue@3.6.0-rc.20(typescript@5.9.2))
       element-plus:
         specifier: 2.14.9
-        version: 2.14.9(vue@3.5.47(typescript@5.9.2))
+        version: 2.14.9(vue@3.6.0-rc.20(typescript@5.9.2))
       naive-ui:
         specifier: 2.45.3
-        version: 2.45.3(vue@3.5.47(typescript@5.9.2))
+        version: 2.45.3(vue@3.6.0-rc.20(typescript@5.9.2))
       primevue:
         specifier: 5.0.6
-        version: 5.0.6(vue@3.5.47(typescript@5.9.2))
+        version: 5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))
       simple-table-core:
         specifier: 4.3.4
         version: 4.3.4
@@ -59,21 +59,24 @@ importers:
       stk-table-vue-flash:
         specifier: file:../stk-table-vue
         version: stk-table-vue@file:../stk-table-vue
+      stk-table-vue-vapor:
+        specifier: file:../stk-table-vue-vapor
+        version: stk-table-vue@file:../stk-table-vue-vapor
       tdesign-vue-next:
         specifier: 1.21.1
-        version: 1.21.1(vue@3.5.47(typescript@5.9.2))
+        version: 1.21.1(vue@3.6.0-rc.20(typescript@5.9.2))
       virtua:
         specifier: 0.56.0
-        version: 0.56.0(vue@3.5.47(typescript@5.9.2))
+        version: 0.56.0(vue@3.6.0-rc.20(typescript@5.9.2))
       vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.2)
+        specifier: 3.6.0-rc.20
+        version: 3.6.0-rc.20(typescript@5.9.2)
       vue-virtual-scroller:
         specifier: 3.0.5
-        version: 3.0.5(vue@3.5.47(typescript@5.9.2))
+        version: 3.0.5(vue@3.6.0-rc.20(typescript@5.9.2))
       vuetify:
         specifier: 4.4.0
-        version: 4.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(typescript@5.9.2)(vue@3.5.47(typescript@5.9.2))
+        version: 4.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(typescript@5.9.2)(vue@3.6.0-rc.20(typescript@5.9.2))
       vxe-table:
         specifier: 4.24.16
         version: 4.24.16
@@ -131,7 +134,7 @@ importers:
         version: 9.4.3(eslint@8.57.0(supports-color@8.1.1))(supports-color@8.1.1)
       vue-loader:
         specifier: ^17.4.2
-        version: 17.4.2(@vue/compiler-sfc@3.5.41)(vue@3.5.47(typescript@5.9.2))(webpack@5.101.0)
+        version: 17.4.2(@vue/compiler-sfc@3.5.41)(vue@3.6.0-rc.20(typescript@5.9.2))(webpack@5.101.0)
 
 packages:
 
@@ -697,44 +700,52 @@ packages:
   '@vue/compiler-core@3.5.41':
     resolution: {integrity: sha512-q0Xtv/F9w2YO/7htQhtiL+Ev2WCJbe5N2hc+XfgyKkEKqWpSxknmT8QOuGdEKNdjPq0c3F7rNpFkTo3Kfrm7pg==}
 
-  '@vue/compiler-core@3.5.47':
-    resolution: {integrity: sha512-xbUKXtPx9xM48gdpGatozxMydqwwCxwa3N3HRH2bsDwlwgwVPPAY5Of7Zjn9tRuf1bQi9IrNEUvfriA7xYALhA==}
+  '@vue/compiler-core@3.6.0-rc.20':
+    resolution: {integrity: sha512-0PSByStmza5H4pChDsPzPi1bFWD5ommeDRffCH2D+qf/oYnJMAqvWSVmD0bQMj/DZU4xI/xe9Rqqi82wJ2re+A==}
 
   '@vue/compiler-dom@3.5.41':
     resolution: {integrity: sha512-oKacVfNglLvGjnS6BXOlGL7EyG2h8X03pqXCjzotRZUaXGjbrTJUnVAQjrCqUnS+lyu31nwQjZY/d817GmCnfw==}
 
-  '@vue/compiler-dom@3.5.47':
-    resolution: {integrity: sha512-FSRyMXkIo+qfYNAUFpPipSvXzsbH7uQ2cIcNIk4/kpcSwoy2osIIrVyuPNG1vW6Anvf6kU8Oib+iYs2hBRoikA==}
+  '@vue/compiler-dom@3.6.0-rc.20':
+    resolution: {integrity: sha512-cXWZWwowUa5gsVP4kGZoQ0YS1fh6W+ITdx2wCSYIWLMR5pb0utBmOuas/vuV4uxmdVNsY7ytGB+3tZV2tv3CaA==}
 
   '@vue/compiler-sfc@3.5.41':
     resolution: {integrity: sha512-XJhip7R2wy6vX3knCxdZN4KracFaZUef58s1KYewqluedHIJaPIVfXoYT7MF1F8nCvv6k8bWWxDC8opMkg1VTQ==}
 
-  '@vue/compiler-sfc@3.5.47':
-    resolution: {integrity: sha512-T2DRi7JtfgcHcrs8Anx3nR04DXmNvyQ63H6zAWCgKSybqZJFlH+U1A6tMwapFrxJLZC7fklLDP8C9BxIuLnHLQ==}
+  '@vue/compiler-sfc@3.6.0-rc.20':
+    resolution: {integrity: sha512-jNYmJMjayhft6tyMrUCeltsuXus998tYe38FjRv8C8C4wSR3JP/cjMAtvMVqUX2z7D3yFhDsiFY0YvXL1qsWqw==}
 
   '@vue/compiler-ssr@3.5.41':
     resolution: {integrity: sha512-U3v5OejKEGqOI0Wy0+Sz7hGuIFZHA4LSXzrNM3IMIeDyJEBBfTpX26n3SDgToRpP2bLc9FfI2j/kSgcJ8Emq5A==}
 
-  '@vue/compiler-ssr@3.5.47':
-    resolution: {integrity: sha512-7Ck+2eIkftCCw/07GaGJhPoH5UB2GLmP4XQz5BjyVyuL0CEKw0WQvLVb0iTdhMsSdcvcWfKTC+/Tf/NJGOa27w==}
+  '@vue/compiler-ssr@3.6.0-rc.20':
+    resolution: {integrity: sha512-iWHZKDN/o4NEGaoCuQa6+KSA1PHuVgLnVVYHTgjWKwwZrRfdk4DIXqAOTnOxaDDM3bo44T/EcB/CMOkmo1/gaQ==}
 
-  '@vue/reactivity@3.5.47':
-    resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
+  '@vue/compiler-vapor@3.6.0-rc.20':
+    resolution: {integrity: sha512-STkUKHG53+O9AUS5rob0O2m5RgE5HYXyNY/QZ7joxtE7hcVdcOkp5ibzJm8eJTfK1PrtRbte2Xg1mASbVVLxCw==}
 
-  '@vue/runtime-core@3.5.47':
-    resolution: {integrity: sha512-hd5oji/0YlB14d4kLvma8nj9q0ltYuWLS9Oi7IBNdqhNTPNxzmMRi4iRfI6X7I6uf6a7GtD7PZYdGZb/9fvixw==}
+  '@vue/reactivity@3.6.0-rc.20':
+    resolution: {integrity: sha512-Njg7o/OS3pG7zw6MYU+etdxcokPRhEeANd1GRSAlVaH3LLsli4UI84lhgLQJzmAFu2wjQOafnzOZhYp0GCeMDQ==}
 
-  '@vue/runtime-dom@3.5.47':
-    resolution: {integrity: sha512-uESQlsglAWF40lkSuO9Ymto+NCagWP1DbLpZpMvXNCV+AADqxuH5aaxJruy//Yuy0Vt2th/25PYcEawPl3YnBw==}
+  '@vue/runtime-core@3.6.0-rc.20':
+    resolution: {integrity: sha512-FaNLszOIlu39lEhThL364x7vijCyz77eyQzCd37Sk93KOaJC11imN2LdJMB3OO0XJWc48TcNCMaPo9APuI8GjQ==}
 
-  '@vue/server-renderer@3.5.47':
-    resolution: {integrity: sha512-WoHtOIi0msvWk85150TcCEWdKfeEcPO2wo8yQ0lWi1UWiNjiVWi+5ZKYhO4gHe4D5Nb0uBVBzZJOtJfS+JAstA==}
+  '@vue/runtime-dom@3.6.0-rc.20':
+    resolution: {integrity: sha512-mJu8lEnSouOwFMO8CY10Ovxp4Q0EN23zqmlbofC3p7UFEIbENy6Aq80ip8T9cNq9ShIJ/crB3ETUyXAMOWKrrA==}
+
+  '@vue/runtime-vapor@3.6.0-rc.20':
+    resolution: {integrity: sha512-RyGP+oXozCJf/lxQN/6FEm/M3WMwY41ZLMjikg1Y4Moy7Yxr2oaAWVTifr2TRheE7sZCG759+zKwJ7G81c77PA==}
+    peerDependencies:
+      '@vue/runtime-dom': 3.6.0-rc.20
+
+  '@vue/server-renderer@3.6.0-rc.20':
+    resolution: {integrity: sha512-eu3OG2FZLAeYSLHbOs1lHTrpi8ONk4LsH5jeb9kchXck1kbqutnQOWuQmKTpZGWkHfsBv3VdYinNePqeqYy7Dw==}
 
   '@vue/shared@3.5.41':
     resolution: {integrity: sha512-IOnwSCma8j+9xJT6b8H0dEYidC80NsYmNMlZxRsukYcSoGaDBohog5hDxzeUXdFeGWFA++vWvxqOmrr96VlqMA==}
 
-  '@vue/shared@3.5.47':
-    resolution: {integrity: sha512-MrIBiAoWPEs9NBg2ZElTghaUMDfpVL+Zbogw31saY9vmHXShBncOAUzuYkAVASRWB3AsDhgCcn8L9LDG7Lez2Q==}
+  '@vue/shared@3.6.0-rc.20':
+    resolution: {integrity: sha512-dAMZLNqx+p0kcewHeoDQFj6oYxATJj/vQUq59mWb9lY79rh1xSc92dew2w7Wn/Ab0F/SepLVq6AGEhmJ/wBufA==}
 
   '@vuetify/v0@1.4.0':
     resolution: {integrity: sha512-Kwk1RAYkCY7r+30iFi+UtSRLkI75qF1uhmPPA33fcHHbafkXUWb+FV3RkASSAVb8ZusLkk2vY3ZqWPy0iaYADg==}
@@ -1928,6 +1939,9 @@ packages:
   stk-table-vue@file:../stk-table-vue:
     resolution: {directory: ../stk-table-vue, type: directory}
 
+  stk-table-vue@file:../stk-table-vue-vapor:
+    resolution: {directory: ../stk-table-vue-vapor, type: directory}
+
   stream-source@0.3.5:
     resolution: {integrity: sha512-ZuEDP9sgjiAwUVoDModftG0JtYiLUV8K4ljYD1VyUMRWtbVf92474o4kuuul43iZ8t/hRuiDAx1dIJSvirrK/g==}
 
@@ -2153,8 +2167,8 @@ packages:
     peerDependencies:
       vue: ^3.3.0
 
-  vue@3.5.47:
-    resolution: {integrity: sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==}
+  vue@3.6.0-rc.20:
+    resolution: {integrity: sha512-wxC5O5B0Ct+xWOC6eqsGzrpnQIuMxHxDJyqJTpJOVS4KY8dlAX4y+Wd4u0IW3tOTlaBmBD7eXPhQJy5VaHHLcw==}
     peerDependencies:
       typescript: '*'
     peerDependenciesMeta:
@@ -2244,23 +2258,23 @@ snapshots:
 
   '@ant-design/icons-svg@4.4.2': {}
 
-  '@ant-design/icons-vue@6.1.0(vue@3.5.47(typescript@5.9.2))':
+  '@ant-design/icons-vue@6.1.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@ant-design/colors': 6.0.0
       '@ant-design/icons-svg': 4.4.2
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  '@ant-design/icons-vue@7.0.1(vue@3.5.47(typescript@5.9.2))':
+  '@ant-design/icons-vue@7.0.1(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@ant-design/colors': 6.0.0
       '@ant-design/icons-svg': 4.4.2
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@arco-design/color@0.4.0':
     dependencies:
       color: 3.2.1
 
-  '@arco-design/web-vue@2.59.0(vue@3.5.47(typescript@5.9.2))':
+  '@arco-design/web-vue@2.59.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@arco-design/color': 0.4.0
       b-tween: 0.3.3
@@ -2270,7 +2284,7 @@ snapshots:
       number-precision: 1.6.0
       resize-observer-polyfill: 1.5.1
       scroll-into-view-if-needed: 2.2.31
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@babel/helper-string-parser@7.29.17': {}
 
@@ -2291,17 +2305,17 @@ snapshots:
     dependencies:
       css-render: 0.15.14
 
-  '@css-render/vue3-ssr@0.15.14(vue@3.5.47(typescript@5.9.2))':
+  '@css-render/vue3-ssr@0.15.14(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@ctrl/tinycolor@3.6.1': {}
 
   '@ctrl/tinycolor@4.3.2': {}
 
-  '@element-plus/icons-vue@2.3.2(vue@3.5.47(typescript@5.9.2))':
+  '@element-plus/icons-vue@2.3.2(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@emnapi/core@1.11.3':
     dependencies:
@@ -2359,11 +2373,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@floating-ui/vue@1.1.11(vue@3.5.47(typescript@5.9.2))':
+  '@floating-ui/vue@1.1.11(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
-      vue-demi: 0.14.10(vue@3.5.47(typescript@5.9.2))
+      vue-demi: 0.14.10(vue@3.6.0-rc.20(typescript@5.9.2))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
@@ -2430,11 +2444,11 @@ snapshots:
     dependencies:
       '@primeuix/utils': 0.8.3
 
-  '@primeicons/vue@8.1.0(vue@3.5.47(typescript@5.9.2))':
+  '@primeicons/vue@8.1.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@primeicons/core': 8.1.0
       '@primeuix/utils': 0.8.3
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@primeui/license-manager@1.1.0': {}
 
@@ -2456,18 +2470,18 @@ snapshots:
 
   '@primeuix/utils@0.8.3': {}
 
-  '@primevue/core@5.0.6(vue@3.5.47(typescript@5.9.2))':
+  '@primevue/core@5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@primeui/license-manager': 1.1.0
       '@primeuix/styled': 1.2.0
       '@primeuix/utils': 0.8.3
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  '@primevue/icons@5.0.6(vue@3.5.47(typescript@5.9.2))':
+  '@primevue/icons@5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@primeuix/utils': 0.8.3
-      '@primevue/core': 5.0.6(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
+      '@primevue/core': 5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@resvg/resvg-js-android-arm-eabi@2.4.1':
     optional: true
@@ -2609,22 +2623,22 @@ snapshots:
       core-js: 3.45.0
       nanopop: 2.4.2
 
-  '@simple-table/vue@4.3.4(vue@3.5.47(typescript@5.9.2))':
+  '@simple-table/vue@4.3.4(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       simple-table-core: 4.3.4
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  '@surely-vue/table@5.1.6(vue@3.5.47(typescript@5.9.2))':
+  '@surely-vue/table@5.1.6(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@ant-design/colors': 7.2.1
-      '@ant-design/icons-vue': 6.1.0(vue@3.5.47(typescript@5.9.2))
+      '@ant-design/icons-vue': 6.1.0(vue@3.6.0-rc.20(typescript@5.9.2))
       '@floating-ui/dom': 1.8.0
-      '@floating-ui/vue': 1.1.11(vue@3.5.47(typescript@5.9.2))
-      ant-design-vue: 4.2.6(vue@3.5.47(typescript@5.9.2))
+      '@floating-ui/vue': 1.1.11(vue@3.6.0-rc.20(typescript@5.9.2))
+      ant-design-vue: 4.2.6(vue@3.6.0-rc.20(typescript@5.9.2))
       lodash-es: 4.18.1
       resize-observer-polyfill: 1.5.1
-      vue: 3.5.47(typescript@5.9.2)
-      vue-demi: 0.14.10(vue@3.5.47(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
+      vue-demi: 0.14.10(vue@3.6.0-rc.20(typescript@5.9.2))
     transitivePeerDependencies:
       - '@vue/composition-api'
 
@@ -2632,10 +2646,10 @@ snapshots:
 
   '@tanstack/virtual-core@3.21.0': {}
 
-  '@tanstack/vue-virtual@3.14.0(vue@3.5.47(typescript@5.9.2))':
+  '@tanstack/vue-virtual@3.14.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@tanstack/virtual-core': 3.21.0
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@turf/boolean-clockwise@6.5.0':
     dependencies:
@@ -2822,10 +2836,10 @@ snapshots:
       source-map-js: 1.3.0
     optional: true
 
-  '@vue/compiler-core@3.5.47':
+  '@vue/compiler-core@3.6.0-rc.20':
     dependencies:
       '@babel/parser': 7.29.19
-      '@vue/shared': 3.5.47
+      '@vue/shared': 3.6.0-rc.20
       entities: 7.0.1
       estree-walker: 2.0.2
       source-map-js: 1.3.0
@@ -2836,10 +2850,10 @@ snapshots:
       '@vue/shared': 3.5.41
     optional: true
 
-  '@vue/compiler-dom@3.5.47':
+  '@vue/compiler-dom@3.6.0-rc.20':
     dependencies:
-      '@vue/compiler-core': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-core': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
 
   '@vue/compiler-sfc@3.5.41':
     dependencies:
@@ -2854,13 +2868,14 @@ snapshots:
       source-map-js: 1.3.0
     optional: true
 
-  '@vue/compiler-sfc@3.5.47':
+  '@vue/compiler-sfc@3.6.0-rc.20':
     dependencies:
       '@babel/parser': 7.29.19
-      '@vue/compiler-core': 3.5.47
-      '@vue/compiler-dom': 3.5.47
-      '@vue/compiler-ssr': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-core': 3.6.0-rc.20
+      '@vue/compiler-dom': 3.6.0-rc.20
+      '@vue/compiler-ssr': 3.6.0-rc.20
+      '@vue/compiler-vapor': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
       estree-walker: 2.0.2
       magic-string: 0.30.21
       postcss: 8.5.35
@@ -2872,62 +2887,76 @@ snapshots:
       '@vue/shared': 3.5.41
     optional: true
 
-  '@vue/compiler-ssr@3.5.47':
+  '@vue/compiler-ssr@3.6.0-rc.20':
     dependencies:
-      '@vue/compiler-dom': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-dom': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
 
-  '@vue/reactivity@3.5.47':
+  '@vue/compiler-vapor@3.6.0-rc.20':
     dependencies:
-      '@vue/shared': 3.5.47
+      '@babel/parser': 7.29.19
+      '@vue/compiler-dom': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
+      estree-walker: 2.0.2
+      source-map-js: 1.3.0
 
-  '@vue/runtime-core@3.5.47':
+  '@vue/reactivity@3.6.0-rc.20':
     dependencies:
-      '@vue/reactivity': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/shared': 3.6.0-rc.20
 
-  '@vue/runtime-dom@3.5.47':
+  '@vue/runtime-core@3.6.0-rc.20':
     dependencies:
-      '@vue/reactivity': 3.5.47
-      '@vue/runtime-core': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/reactivity': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
+
+  '@vue/runtime-dom@3.6.0-rc.20':
+    dependencies:
+      '@vue/reactivity': 3.6.0-rc.20
+      '@vue/runtime-core': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
       csstype: 3.2.4
 
-  '@vue/server-renderer@3.5.47':
+  '@vue/runtime-vapor@3.6.0-rc.20(@vue/runtime-dom@3.6.0-rc.20)':
     dependencies:
-      '@vue/compiler-ssr': 3.5.47
-      '@vue/runtime-dom': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/reactivity': 3.6.0-rc.20
+      '@vue/runtime-dom': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
+
+  '@vue/server-renderer@3.6.0-rc.20':
+    dependencies:
+      '@vue/compiler-ssr': 3.6.0-rc.20
+      '@vue/runtime-dom': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
 
   '@vue/shared@3.5.41':
     optional: true
 
-  '@vue/shared@3.5.47': {}
+  '@vue/shared@3.6.0-rc.20': {}
 
-  '@vuetify/v0@1.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(vue@3.5.47(typescript@5.9.2))':
+  '@vuetify/v0@1.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
     optionalDependencies:
       '@ant-design/colors': 7.2.1
       '@floating-ui/dom': 1.8.0
 
-  '@vueuse/core@15.0.0(vue@3.5.47(typescript@5.9.2))':
+  '@vueuse/core@15.0.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.21
       '@vueuse/metadata': 15.0.0
-      '@vueuse/shared': 15.0.0(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
+      '@vueuse/shared': 15.0.0(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   '@vueuse/metadata@15.0.0': {}
 
-  '@vueuse/shared@15.0.0(vue@3.5.47(typescript@5.9.2))':
+  '@vueuse/shared@15.0.0(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  '@vxe-ui/core@4.5.18(vue@3.5.47(typescript@5.9.2))':
+  '@vxe-ui/core@4.5.18(vue@3.6.0-rc.20(typescript@5.9.2))':
     dependencies:
       dom-zindex: 1.0.8
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
       xe-utils: 4.4.1
 
   '@webassemblyjs/ast@1.14.1':
@@ -3029,10 +3058,10 @@ snapshots:
       ag-charts-types: 15.0.0
       ag-stack: 37.0.0
 
-  ag-grid-vue3@37.0.0(vue@3.5.47(typescript@5.9.2)):
+  ag-grid-vue3@37.0.0(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       ag-grid-community: 37.0.0
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   ag-stack@37.0.0: {}
 
@@ -3065,10 +3094,10 @@ snapshots:
     dependencies:
       color-convert: 2.0.1
 
-  ant-design-vue@4.2.6(vue@3.5.47(typescript@5.9.2)):
+  ant-design-vue@4.2.6(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       '@ant-design/colors': 6.0.0
-      '@ant-design/icons-vue': 7.0.1(vue@3.5.47(typescript@5.9.2))
+      '@ant-design/icons-vue': 7.0.1(vue@3.6.0-rc.20(typescript@5.9.2))
       '@babel/runtime': 7.28.2
       '@ctrl/tinycolor': 3.6.1
       '@emotion/hash': 0.9.2
@@ -3087,8 +3116,8 @@ snapshots:
       shallow-equal: 1.2.1
       stylis: 4.3.6
       throttle-debounce: 5.0.2
-      vue: 3.5.47(typescript@5.9.2)
-      vue-types: 3.0.2(vue@3.5.47(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
+      vue-types: 3.0.2(vue@3.6.0-rc.20(typescript@5.9.2))
       warning: 4.0.3
 
   argparse@2.0.1: {}
@@ -3130,9 +3159,9 @@ snapshots:
 
   caniuse-lite@1.0.30001733: {}
 
-  canvas-vue-table@0.1.3(vue@3.5.47(typescript@5.9.2)):
+  canvas-vue-table@0.1.3(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   chalk@4.1.2:
     dependencies:
@@ -3332,15 +3361,15 @@ snapshots:
 
   electron-to-chromium@1.5.199: {}
 
-  element-plus@2.14.9(vue@3.5.47(typescript@5.9.2)):
+  element-plus@2.14.9(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       '@ctrl/tinycolor': 4.3.2
-      '@element-plus/icons-vue': 2.3.2(vue@3.5.47(typescript@5.9.2))
+      '@element-plus/icons-vue': 2.3.2(vue@3.6.0-rc.20(typescript@5.9.2))
       '@floating-ui/dom': 1.8.0
       '@popperjs/core': '@sxzz/popperjs-es@2.11.8'
       '@types/lodash': 4.17.25
       '@types/lodash-es': 4.17.12
-      '@vueuse/core': 15.0.0(vue@3.5.47(typescript@5.9.2))
+      '@vueuse/core': 15.0.0(vue@3.6.0-rc.20(typescript@5.9.2))
       async-validator: 4.2.5
       dayjs: 1.11.21
       lodash: 4.18.1
@@ -3348,7 +3377,7 @@ snapshots:
       lodash-unified: 1.0.3(@types/lodash-es@4.17.12)(lodash-es@4.18.1)(lodash@4.18.1)
       memoize-one: 6.0.0
       normalize-wheel-es: 1.2.0
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
       vue-component-type-helpers: 3.4.1
 
   enhanced-resolve@5.18.3:
@@ -3791,10 +3820,10 @@ snapshots:
 
   ms@2.1.3: {}
 
-  naive-ui@2.45.3(vue@3.5.47(typescript@5.9.2)):
+  naive-ui@2.45.3(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       '@css-render/plugin-bem': 0.15.14(css-render@0.15.14)
-      '@css-render/vue3-ssr': 0.15.14(vue@3.5.47(typescript@5.9.2))
+      '@css-render/vue3-ssr': 0.15.14(vue@3.6.0-rc.20(typescript@5.9.2))
       '@types/lodash': 4.17.25
       '@types/lodash-es': 4.17.12
       async-validator: 4.2.5
@@ -3808,10 +3837,10 @@ snapshots:
       lodash-es: 4.18.1
       seemly: 0.3.10
       treemate: 0.3.11
-      vdirs: 0.1.8(vue@3.5.47(typescript@5.9.2))
-      vooks: 0.2.12(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
-      vueuc: 0.4.66(vue@3.5.47(typescript@5.9.2))
+      vdirs: 0.1.8(vue@3.6.0-rc.20(typescript@5.9.2))
+      vooks: 0.2.12(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
+      vueuc: 0.4.66(vue@3.6.0-rc.20(typescript@5.9.2))
 
   nanoid@3.3.11: {}
 
@@ -3979,17 +4008,17 @@ snapshots:
       lodash: 4.17.21
       renderkid: 3.0.0
 
-  primevue@5.0.6(vue@3.5.47(typescript@5.9.2)):
+  primevue@5.0.6(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      '@primeicons/vue': 8.1.0(vue@3.5.47(typescript@5.9.2))
+      '@primeicons/vue': 8.1.0(vue@3.6.0-rc.20(typescript@5.9.2))
       '@primeui/license-manager': 1.1.0
       '@primeuix/motion': 1.0.0
       '@primeuix/styled': 1.2.0
       '@primeuix/styles': 3.1.1
       '@primeuix/utils': 0.8.3
-      '@primevue/core': 5.0.6(vue@3.5.47(typescript@5.9.2))
-      '@primevue/icons': 5.0.6(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
+      '@primevue/core': 5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))
+      '@primevue/icons': 5.0.6(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   protocol-buffers-schema@3.6.0: {}
 
@@ -4137,6 +4166,8 @@ snapshots:
 
   stk-table-vue@file:../stk-table-vue: {}
 
+  stk-table-vue@file:../stk-table-vue-vapor: {}
+
   stream-source@0.3.5: {}
 
   string_decoder@0.10.31: {}
@@ -4172,12 +4203,12 @@ snapshots:
 
   tapable@2.2.2: {}
 
-  tdesign-icons-vue-next@0.4.12(vue@3.5.47(typescript@5.9.2)):
+  tdesign-icons-vue-next@0.4.12(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       '@babel/runtime': 7.28.2
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  tdesign-vue-next@1.21.1(vue@3.5.47(typescript@5.9.2)):
+  tdesign-vue-next@1.21.1(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       '@babel/runtime': 7.28.2
       '@popperjs/core': 2.11.8
@@ -4189,10 +4220,10 @@ snapshots:
       lodash-es: 4.18.1
       mitt: 3.0.1
       sortablejs: 1.15.6
-      tdesign-icons-vue-next: 0.4.12(vue@3.5.47(typescript@5.9.2))
+      tdesign-icons-vue-next: 0.4.12(vue@3.6.0-rc.20(typescript@5.9.2))
       tinycolor2: 1.6.0
       validator: 13.15.35
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   terser-webpack-plugin@5.3.14(webpack@5.101.0):
     dependencies:
@@ -4260,25 +4291,25 @@ snapshots:
 
   validator@13.15.35: {}
 
-  vdirs@0.1.8(vue@3.5.47(typescript@5.9.2)):
+  vdirs@0.1.8(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       evtd: 0.2.4
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  virtua@0.56.0(vue@3.5.47(typescript@5.9.2)):
+  virtua@0.56.0(vue@3.6.0-rc.20(typescript@5.9.2)):
     optionalDependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  vooks@0.2.12(vue@3.5.47(typescript@5.9.2)):
+  vooks@0.2.12(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       evtd: 0.2.4
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   vue-component-type-helpers@3.4.1: {}
 
-  vue-demi@0.14.10(vue@3.5.47(typescript@5.9.2)):
+  vue-demi@0.14.10(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   vue-eslint-parser@9.4.3(eslint@8.57.0(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
@@ -4293,7 +4324,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-loader@17.4.2(@vue/compiler-sfc@3.5.41)(vue@3.5.47(typescript@5.9.2))(webpack@5.101.0):
+  vue-loader@17.4.2(@vue/compiler-sfc@3.5.41)(vue@3.6.0-rc.20(typescript@5.9.2))(webpack@5.101.0):
     dependencies:
       chalk: 4.1.2
       hash-sum: 2.0.0
@@ -4301,31 +4332,32 @@ snapshots:
       webpack: 5.101.0
     optionalDependencies:
       '@vue/compiler-sfc': 3.5.41
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  vue-types@3.0.2(vue@3.5.47(typescript@5.9.2)):
+  vue-types@3.0.2(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
       is-plain-object: 3.0.1
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  vue-virtual-scroller@3.0.5(vue@3.5.47(typescript@5.9.2)):
+  vue-virtual-scroller@3.0.5(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      vue: 3.5.47(typescript@5.9.2)
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
-  vue@3.5.47(typescript@5.9.2):
+  vue@3.6.0-rc.20(typescript@5.9.2):
     dependencies:
-      '@vue/compiler-dom': 3.5.47
-      '@vue/compiler-sfc': 3.5.47
-      '@vue/runtime-dom': 3.5.47
-      '@vue/server-renderer': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-dom': 3.6.0-rc.20
+      '@vue/compiler-sfc': 3.6.0-rc.20
+      '@vue/runtime-dom': 3.6.0-rc.20
+      '@vue/runtime-vapor': 3.6.0-rc.20(@vue/runtime-dom@3.6.0-rc.20)
+      '@vue/server-renderer': 3.6.0-rc.20
+      '@vue/shared': 3.6.0-rc.20
     optionalDependencies:
       typescript: 5.9.2
 
-  vuetify@4.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(typescript@5.9.2)(vue@3.5.47(typescript@5.9.2)):
+  vuetify@4.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(typescript@5.9.2)(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      '@vuetify/v0': 1.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
+      '@vuetify/v0': 1.4.0(@ant-design/colors@7.2.1)(@floating-ui/dom@1.8.0)(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
     optionalDependencies:
       typescript: 5.9.2
     transitivePeerDependencies:
@@ -4340,16 +4372,16 @@ snapshots:
       - posthog-js
       - vue-i18n
 
-  vueuc@0.4.66(vue@3.5.47(typescript@5.9.2)):
+  vueuc@0.4.66(vue@3.6.0-rc.20(typescript@5.9.2)):
     dependencies:
-      '@css-render/vue3-ssr': 0.15.14(vue@3.5.47(typescript@5.9.2))
+      '@css-render/vue3-ssr': 0.15.14(vue@3.6.0-rc.20(typescript@5.9.2))
       '@juggle/resize-observer': 3.4.0
       css-render: 0.15.14
       evtd: 0.2.4
       seemly: 0.3.10
-      vdirs: 0.1.8(vue@3.5.47(typescript@5.9.2))
-      vooks: 0.2.12(vue@3.5.47(typescript@5.9.2))
-      vue: 3.5.47(typescript@5.9.2)
+      vdirs: 0.1.8(vue@3.6.0-rc.20(typescript@5.9.2))
+      vooks: 0.2.12(vue@3.6.0-rc.20(typescript@5.9.2))
+      vue: 3.6.0-rc.20(typescript@5.9.2)
 
   vxe-table@4.24.16: {}
 
