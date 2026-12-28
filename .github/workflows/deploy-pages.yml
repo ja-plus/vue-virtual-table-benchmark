@@ -69,6 +69,7 @@ jobs:
           mkdir -p public-report
           cp -r dist/* public-report/
           cp perf/perf-report.html public-report/
+          cp perf/echarts.min.js public-report/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
