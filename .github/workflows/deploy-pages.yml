@@ -39,9 +39,9 @@ jobs:
           version: 9
 
       # package.json 的 stk-table-vue-flash / stk-table-vue-vapor 依赖本地目录产物，
-      # CI 中先拉取并构建 perf/dom-renderer 与 vapor 分支，模拟本地目录依赖
-      - name: Checkout stk-table-vue (perf/dom-renderer)
-        run: git clone --depth 1 --branch perf/dom-renderer https://github.com/ja-plus/stk-table-vue.git ../stk-table-vue
+      # CI 中先拉取并构建 master（与 npm 包同一 1.4.0-beta.3 基线）与 vapor 分支，模拟本地目录依赖
+      - name: Checkout stk-table-vue (master, 1.4.0-beta.3)
+        run: git clone --depth 1 --branch master https://github.com/ja-plus/stk-table-vue.git ../stk-table-vue
 
       - name: Checkout stk-table-vue (vapor)
         run: git clone --depth 1 --branch vapor https://github.com/ja-plus/stk-table-vue.git ../stk-table-vue-vapor

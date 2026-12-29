@@ -3,15 +3,20 @@
  *
  * 测试项：
  *  1. 渲染性能：点击 Tab → 表格 DOM 稳定（含异步 chunk 加载）的耗时、首次出现时间、长任务阻塞
- *  2. 滚动性能：rAF 帧后宏任务驱动 scrollTop 纵向滚动（翻页 + 快速拖动两阶段，避免被组件库自身 rAF 滚动同步覆盖）
- *     核心指标：平滑 FPS = min(浏览器 rAF FPS, 内容更新率)；
+ *  2. 滚动性能：
+ *     - 纵向：rAF 帧后宏任务驱动 scrollTop（翻页 + 快速拖动两阶段，避免被组件库自身 rAF 滚动同步覆盖）
+ *     - 横向：在独立容器上驱动 scrollLeft（同样翻页 + 拖动；canvas 表格退化为 deltaX wheel）
+ *     核心指标：纵向平滑 FPS = min(浏览器 rAF FPS, 内容更新率)；
+ *     横向主指标：横向平滑 FPS（无横向 DOM 更新的表格取浏览器 rAF FPS，有内容更新时取二者较小值）
  *     诊断指标：持久化滚动速度 / 1% low FPS / 掉帧率（按实测刷新周期折算漏帧）/ 长任务
  *
- * 流程：rspack build 生产构建 → 内置静态服务器托管 dist → Playwright(headed chromium) 逐 Tab 测量
- *      → 生成 perf-results.json + perf-report.html(echarts 可视化) → 启动报告服务并自动打开浏览器
+ * 流程：rspack build 生产构建 → 内置静态服务器托管 dist → Playwright(headed chromium) 每张表独立启动
+ *      浏览器测量（随机顺序、多轮中位数）→ 生成 perf-results.json + perf-report.html(echarts 可视化)
+ *      → 启动报告服务并自动打开浏览器
  *
  * 用法：npm run perf
  * 调试：node perf/run-perf.mjs --only=revogrid,stk-table-vue --out=/tmp/perf-out --no-serve
+ * 可选参数：--rounds=5 --warmup=1 --h-rounds=3 --h-warmup=1 --seed=123 --no-hscroll
  */
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -27,14 +32,27 @@ const PORT = 8091;
 const REPORT_PORT = 8093; // 报告服务端口
 const BASE_URL = `http://127.0.0.1:${PORT}/`;
 
-const SCROLL_DURATION = 5000; // 单次滚动会话超时上限（ms），慢表格超时时以实际进度计算吞吐量
-const MAX_SCROLL_PX = 50000; // 单方向滚动距离上限（px），canvas-vue-table 10000 行数据约 390000px
-const SCROLL_ROUNDS = 2; // 正式测量轮数，取各指标中位数降低抖动
-const WARMUP_ROUNDS = 1; // 预热轮数（结果丢弃，消除 JIT 冷启动偏差）
-const RENDER_TIMEOUT = 10000; // 渲染稳定等待超时（ms）
-
 // 可选调试参数：--only=label1,label2 仅测指定表格；--out=dir 输出到指定目录；--no-serve 写完后不启动报告服务
 const CLI_ARGS = process.argv.slice(2);
+const numberArg = (name, fallback) => {
+  const raw = CLI_ARGS.find(a => a.startsWith(`--${name}=`));
+  if (!raw) return fallback;
+  const n = Number(raw.slice(name.length + 3));
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+};
+const SCROLL_DURATION = 5000; // 单次滚动会话超时上限（ms），慢表格超时时以实际进度计算吞吐量
+const MAX_SCROLL_PX = 50000; // 单方向滚动距离上限（px），canvas-vue-table 10000 行数据约 390000px
+const SCROLL_ROUNDS = numberArg('rounds', 5); // 正式测量轮数，取各指标中位数降低抖动
+const WARMUP_ROUNDS = numberArg('warmup', 1); // 预热轮数（结果丢弃，消除 JIT 冷启动偏差）
+const H_SCROLL_ENABLED = !CLI_ARGS.includes('--no-hscroll');
+const H_SCROLL_ROUNDS = numberArg('h-rounds', 3);
+const H_WARMUP_ROUNDS = numberArg('h-warmup', 1);
+const RENDER_TIMEOUT = 10000; // 渲染稳定等待超时（ms）
+const SEED_ARG = CLI_ARGS.find(a => a.startsWith('--seed='));
+const SEED = SEED_ARG
+  ? Number(SEED_ARG.slice('--seed='.length)) >>> 0
+  : (Date.now() ^ (process.pid << 8)) >>> 0;
+
 const ONLY_ARG = CLI_ARGS.find(a => a.startsWith('--only='));
 const ONLY_TABLES = ONLY_ARG
   ? new Set(
@@ -227,10 +245,21 @@ const EASE_OF_USE = {
   },
 };
 
-// 读取组件库实际安装版本（读不到时返回空串）
-async function versionOf(label) {
+// 读取组件库实际安装版本 / 本地依赖的 git 提交（读不到时返回空串）
+let rootPkgCache;
+async function packageInfoOf(label) {
   const pkg = PACKAGE_OF[label];
-  if (!pkg) return '';
+  if (!pkg) return { version: '', revision: '', source: '', dirty: false };
+  if (!rootPkgCache) {
+    rootPkgCache = JSON.parse(
+      await readFile(path.join(ROOT, 'package.json'), 'utf-8'),
+    );
+  }
+  const spec = String(rootPkgCache.dependencies?.[pkg] ?? '');
+  const local = spec.startsWith('file:') || spec.startsWith('link:');
+  let version = '';
+  let revision = '';
+  let dirty = false;
   try {
     const pkgJson = JSON.parse(
       await readFile(
@@ -238,10 +267,31 @@ async function versionOf(label) {
         'utf-8',
       ),
     );
-    return pkgJson.version || '';
+    version = pkgJson.version || '';
+    if (pkgJson.gitHead) revision = String(pkgJson.gitHead);
   } catch {
-    return '';
+    /* ignore */
   }
+  if (local) {
+    const repoDir = path.resolve(ROOT, spec.replace(/^(file|link):/, ''));
+    const rev = spawnSync('git', ['-C', repoDir, 'rev-parse', '--short=12', 'HEAD'], {
+      encoding: 'utf-8',
+    });
+    if (rev.status === 0) revision = rev.stdout.trim();
+    // 忽略本地 build 产物目录 lib/（重新构建会改写产物，但源码仍对应上面的 commit）
+    const status = spawnSync(
+      'git',
+      ['-C', repoDir, 'status', '--porcelain', '--', '.', ':(exclude)lib'],
+      { encoding: 'utf-8' },
+    );
+    dirty = status.status === 0 && status.stdout.trim().length > 0;
+  }
+  return {
+    version,
+    revision,
+    source: local ? 'local' : 'npm',
+    dirty,
+  };
 }
 
 // ---------------- 构建 ----------------
@@ -353,7 +403,8 @@ const waitRenderStable = async timeoutMs => {
 // 避免与 RevoGrid 等库自身在 rAF 中回写/同步 scrollTop 的逻辑打架被覆盖；
 // canvas 类表格（如 VTable）没有可滚动 DOM，退化为 wheel 事件驱动
 const runScrollSession = args => {
-  const { maxScrollPx } = args;
+  const { maxScrollPx, axis = 'y' } = args;
+  const horizontal = axis === 'x';
   // 帧采集 + 内容变化帧统计：外部通过 stop() 结束（page.evaluate 序列化函数须自包含，故定义在内部）
   // contentFrames = 发生 DOM 内容变化的帧数：throttle/异步渲染的表格浏览器帧率虚高，
   // 但真正重绘可见行的帧少，用它可以修正出反映体感的“平滑 FPS”
@@ -426,8 +477,8 @@ const runScrollSession = args => {
   const getPanelRoot = () =>
     document.querySelector('.tab-panel')?.parentElement || document.body;
 
-  // 通用滚动容器查找：先匹配已知选择器，fallback 到 overflow 可滚动且 scrollHeight 超出可视高度的最大元素
-  const findScrollContainer = () => {
+  // 通用滚动容器查找：先匹配已知选择器，fallback 到可滚动且超出可视尺寸最大的元素
+  const findVerticalContainer = () => {
     // 已知表格库的滚动容器选择器，按优先级排列
     const SCROLL_SELECTORS = [
       '.el-table-v2__main .el-vl__wrapper > div', // element TableV2
@@ -468,10 +519,74 @@ const runScrollSession = args => {
     return cands[0];
   };
 
-  // 查找可滚动容器；canvas 表格通常没有可滚动 DOM
-  const el = findScrollContainer();
+  const isHorizontalScrollable = el => {
+    if (!el || el.scrollWidth - el.clientWidth < 50) return false;
+    const s = getComputedStyle(el);
+    // overflow:visible 无法程序化滚动；overflow:clip 不允许任何滚动（如 simple-table 的 transform 层）
+    return s.overflowX !== 'visible' && s.overflowX !== 'clip';
+  };
 
-  // 等当前帧所有 rAF 回调（含库自身的滚动同步回调）执行完，再在随后的宏任务里改 scrollTop
+  const findHorizontalContainer = () => {
+    const H_SCROLL_SELECTORS = [
+      '.el-table-v2__main .el-vl__wrapper > div', // element TableV2
+      '.stk-table', // stk-table-vue
+      '.cvt', // canvas-vue-table
+      '.vxe-table--body-inner-wrapper', // vxe-table
+      '.n-data-table-base-table-body>.v-vl', // naive-ui
+      '.arco-virtual-list.arco-table-body', // arco
+      '.t-table__content', // tdesign
+      '.v-table .v-table__wrapper', // vuetify
+      '.p-datatable-table-container .p-virtualscroller', // primevue
+      '.ag-grid-viewport', // ag-grid
+      '.tv-body', // tanstack-virtual
+      'revogr-viewport-scroll.rgCol', // revogrid horizontal viewport
+    ];
+    const panel = getPanelRoot();
+    if (!panel) return null;
+    for (const sel of H_SCROLL_SELECTORS) {
+      const el = panel.querySelector(sel);
+      if (isHorizontalScrollable(el)) return el;
+    }
+    const cands = [];
+    for (const el of panel.querySelectorAll('*')) {
+      if (!isHorizontalScrollable(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 100 || r.height < 100) continue;
+      const s = getComputedStyle(el);
+      cands.push({
+        el,
+        dx: el.scrollWidth - el.clientWidth,
+        natural: /(auto|scroll|overlay)/.test(s.overflowX),
+      });
+    }
+    if (!cands.length) return null;
+    cands.sort(
+      (a, b) =>
+        Number(b.natural) - Number(a.natural) || b.dx - a.dx,
+    );
+    return cands[0].el;
+  };
+
+  // 查找可滚动容器；canvas 表格通常没有可滚动 DOM
+  const el = horizontal ? findHorizontalContainer() : findVerticalContainer();
+
+  const getRange = () => {
+    if (!el) return 0;
+    return horizontal
+      ? Math.min(el.scrollWidth - el.clientWidth, maxScrollPx)
+      : Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
+  };
+  const getViewSize = () =>
+    el ? (horizontal ? el.clientWidth : el.clientHeight) || 600 : 600;
+  const getPos = () =>
+    el ? (horizontal ? el.scrollLeft : el.scrollTop) : 0;
+  const setPos = value => {
+    if (!el) return;
+    if (horizontal) el.scrollLeft = value;
+    else el.scrollTop = value;
+  };
+
+  // 等当前帧所有 rAF 回调（含库自身的滚动同步回调）执行完，再在随后的宏任务里改 scrollTop/scrollLeft
   const afterFrame = () =>
     new Promise(resolve => {
       requestAnimationFrame(() => setTimeout(resolve, 0));
@@ -479,14 +594,13 @@ const runScrollSession = args => {
 
   const phaseScrollPage = async () => {
     if (!el) return { method: 'scroll', moved: 0 };
-    const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
+    const max = getRange();
     if (max <= 0) return { method: 'no-scroll', moved: 0 };
-    el.scrollTop = 0;
-    const viewH = el.clientHeight || 600;
-    const stepPx = Math.round(viewH);
+    setPos(0);
+    const stepPx = Math.round(getViewSize());
     const pagesPerDirection = 4;
     let dist = 0;
-    let prevTop = el.scrollTop;
+    let prevTop = getPos();
     let moved = 0;
     let frame = 0;
     const totalFrames = pagesPerDirection * 2;
@@ -499,8 +613,8 @@ const runScrollSession = args => {
       } else {
         dist = Math.max(dist - stepPx, 0);
       }
-      el.scrollTop = dist;
-      const top = el.scrollTop;
+      setPos(dist);
+      const top = getPos();
       moved += Math.abs(top - prevTop);
       prevTop = top;
       frame++;
@@ -510,13 +624,13 @@ const runScrollSession = args => {
 
   const phaseDrag = async () => {
     if (!el) return { method: 'drag', moved: 0 };
-    const max = Math.min(el.scrollHeight - el.clientHeight, maxScrollPx);
+    const max = getRange();
     if (max <= 0) return { method: 'no-scroll', moved: 0 };
-    el.scrollTop = 0;
+    setPos(0);
     const downDuration = 500;
     const upDuration = 300;
     const start = performance.now();
-    let prevTop = el.scrollTop;
+    let prevTop = getPos();
     let moved = 0;
 
     for (;;) {
@@ -531,8 +645,8 @@ const runScrollSession = args => {
         if (upT >= 1) break;
         target = Math.round(max * (1 - upT));
       }
-      el.scrollTop = target;
-      const top = el.scrollTop;
+      setPos(target);
+      const top = getPos();
       moved += Math.abs(top - prevTop);
       prevTop = top;
     }
@@ -545,7 +659,10 @@ const runScrollSession = args => {
       const target = getPanelRoot()?.querySelector('canvas');
       if (!target) return resolve({ method: 'none', moved: 0 });
       const r = target.getBoundingClientRect();
-      const stepY = Math.max(400, r.height);
+      const step = Math.max(
+        400,
+        horizontal ? r.width : r.height,
+      );
       const duration = 800; // 前半下行、后半上行，时长与其他阶段对齐
       const start = performance.now();
       let down = true;
@@ -556,15 +673,15 @@ const runScrollSession = args => {
           return resolve({ method: 'wheel', moved: -1 });
         }
         if (now - start > duration / 2) down = false;
-        target.dispatchEvent(
-          new WheelEvent('wheel', {
-            deltaY: stepY * (down ? 1 : -1),
-            clientX: r.left + r.width / 2,
-            clientY: r.top + r.height / 2,
-            bubbles: true,
-            cancelable: true,
-          }),
-        );
+        const init = {
+          clientX: r.left + r.width / 2,
+          clientY: r.top + r.height / 2,
+          bubbles: true,
+          cancelable: true,
+        };
+        if (horizontal) init.deltaX = step * (down ? 1 : -1);
+        else init.deltaY = step * (down ? 1 : -1);
+        target.dispatchEvent(new WheelEvent('wheel', init));
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -574,6 +691,9 @@ const runScrollSession = args => {
   const runPhases = async () => {
     if (!el) {
       // canvas 表格无可滚动 DOM：wheel 驱动两次，与其他“每阶段两次”口径一致
+      if (!getPanelRoot()?.querySelector('canvas')) {
+        return { method: 'none', moved: 0 };
+      }
       await phaseCanvasWheel();
       return phaseCanvasWheel();
     }
@@ -638,52 +758,45 @@ function frameStats(frames, refreshMs = 1000 / 60) {
 }
 
 // ---------------- 主流程 ----------------
-async function main() {
-  build();
-  const { server, port } = await startStaticServer();
-
-  console.log(
-    '[3/4] 启动 chromium（headed 模式，接近真实浏览器体感）执行测试...',
-  );
-  const browser = await chromium.launch({
-    headless: false,
-    args: ['--enable-precise-memory-info'],
+const hasTableProbe = () => {
+  const root =
+    document.querySelector('.tab-panel')?.parentElement || document.body;
+  if (root.querySelector('canvas')) return true;
+  // 特例：element TableV2 / stk-table 的滚动容器是 overflow:hidden，无法用通用规则检测
+  if (root.querySelector('.el-table-v2__main .el-vl__wrapper > div'))
+    return true;
+  if (root.querySelector('.stk-table')) return true;
+  const cands = [...root.querySelectorAll('*')].filter(el => {
+    const s = getComputedStyle(el);
+    return (
+      /(auto|scroll|overlay)/.test(s.overflowY) &&
+      el.scrollHeight - el.clientHeight > 50
+    );
   });
-  const page = await browser.newPage({
-    viewport: { width: 1600, height: 1000 },
+  return cands.length > 0;
+};
+
+const measureRefreshPeriod = () =>
+  new Promise(resolve => {
+    const samples = [];
+    let last;
+    const loop = t => {
+      if (last != null) samples.push(t - last);
+      last = t;
+      if (samples.length >= 40) {
+        samples.sort((a, b) => a - b);
+        const v = samples[Math.floor(samples.length * 0.25)];
+        resolve(v > 0 ? v : 1000 / 60);
+        return;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   });
-  page.on('pageerror', e => console.warn('  [pageerror]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
-  await page.waitForSelector('.tab-btn');
 
-  // 测量屏幕刷新周期（取样本 25 分位，避免偶发慢帧把基线抬高），用于掉帧判定
-  await page.waitForTimeout(500);
-  const refreshMs = await page.evaluate(
-    () =>
-      new Promise(resolve => {
-        const samples = [];
-        let last;
-        const loop = t => {
-          if (last != null) samples.push(t - last);
-          last = t;
-          if (samples.length >= 40) {
-            samples.sort((a, b) => a - b);
-            const v = samples[Math.floor(samples.length * 0.25)];
-            resolve(v > 0 ? v : 1000 / 60);
-            return;
-          }
-          requestAnimationFrame(loop);
-        };
-        requestAnimationFrame(loop);
-      }),
-  );
-  console.log(
-    `  屏幕刷新周期约 ${refreshMs.toFixed(2)}ms（${Math.round(1000 / refreshMs)}Hz）`,
-  );
-
+const installPerfHooks = () => {
   // 安装 canvas 绘制计数钩子：用于统计 canvas 表格真实重绘帧，而不是直接等同于 rAF 帧数
-  await page.evaluate(() => {
-    if (window.__perfCanvasHooked) return;
+  if (!window.__perfCanvasHooked) {
     window.__perfCanvasHooked = true;
     window.__perfCanvasDraws = 0;
     const wrap = (proto, methods) => {
@@ -711,197 +824,327 @@ async function main() {
     const glMethods = ['clear', 'drawArrays', 'drawElements'];
     wrap(window.WebGLRenderingContext?.prototype, glMethods);
     wrap(window.WebGL2RenderingContext?.prototype, glMethods);
-  });
-
+  }
   // 安装 longtask 观察器
-  await page.evaluate(() => {
-    window.__longTasks = [];
-    new PerformanceObserver(list => {
-      for (const e of list.getEntries()) window.__longTasks.push(e.duration);
-    }).observe({ entryTypes: ['longtask'] });
+  window.__longTasks = [];
+  new PerformanceObserver(list => {
+    for (const e of list.getEntries()) window.__longTasks.push(e.duration);
+  }).observe({ entryTypes: ['longtask'] });
+};
+
+function createRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled(list, rng) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+async function main() {
+  build();
+  const { server, port } = await startStaticServer();
+  const baseUrl = `http://127.0.0.1:${port}/`;
+
+  console.log(
+    '[3/4] 启动 chromium（headed 模式，随机顺序 + 每表独立浏览器）执行测试...',
+  );
+
+  // 预检测浏览器：读取 tab labels、跳过无表格标签、测量刷新周期
+  const probeBrowser = await chromium.launch({
+    headless: false,
+    args: ['--enable-precise-memory-info'],
   });
-
-  const buttons = await page.locator('.tab-btn').all();
-  const labels = [];
-  for (const b of buttons) labels.push(await b.textContent());
-
-  // 预检测：跳过没有真实表格组件的 tab
-  const skip = new Set();
-  for (let i = 0; i < buttons.length; i++) {
-    if (ONLY_TABLES && !ONLY_TABLES.has(labels[i].trim())) {
-      skip.add(i);
-      continue;
-    }
-    await buttons[i].click();
-    await page.waitForTimeout(300);
-    const hasTable = await page.evaluate(() => {
-      const root =
-        document.querySelector('.tab-panel')?.parentElement || document.body;
-      if (root.querySelector('canvas')) return true;
-      // 特例：element TableV2 / stk-table 的滚动容器是 overflow:hidden，无法用通用规则检测
-      if (root.querySelector('.el-table-v2__main .el-vl__wrapper > div'))
-        return true;
-      if (root.querySelector('.stk-table')) return true;
-      const cands = [...root.querySelectorAll('*')].filter(el => {
-        const s = getComputedStyle(el);
-        return (
-          /(auto|scroll|overlay)/.test(s.overflowY) &&
-          el.scrollHeight - el.clientHeight > 50
-        );
-      });
-      return cands.length > 0;
+  let refreshMs = 1000 / 60;
+  const validLabels = [];
+  try {
+    const page = await probeBrowser.newPage({
+      viewport: { width: 1600, height: 1000 },
     });
-    if (!hasTable) {
-      skip.add(i);
-      console.log(`  跳过 ${labels[i].trim()}（无可测试的表格组件）`);
+    page.on('pageerror', e => console.warn('  [pageerror]', e.message));
+    await page.goto(`${baseUrl}#blank`, { waitUntil: 'load' });
+    await page.waitForSelector('.tab-btn');
+    await page.waitForTimeout(500);
+    refreshMs = await page.evaluate(measureRefreshPeriod);
+    console.log(
+      `  屏幕刷新周期约 ${refreshMs.toFixed(2)}ms（${Math.round(1000 / refreshMs)}Hz）`,
+    );
+    const buttons = await page.locator('.tab-btn').all();
+    const labels = [];
+    for (const b of buttons) labels.push((await b.textContent()).trim());
+    for (let i = 0; i < buttons.length; i++) {
+      const label = labels[i];
+      if (ONLY_TABLES && !ONLY_TABLES.has(label)) continue;
+      await page.locator('.tab-btn').nth(i).click();
+      await page.waitForTimeout(300);
+      const hasTable = await page.evaluate(hasTableProbe);
+      if (!hasTable) {
+        console.log(`  跳过 ${label}（无可测试的表格组件）`);
+        continue;
+      }
+      validLabels.push(label);
+    }
+  } finally {
+    await probeBrowser.close();
+  }
+
+  const rng = createRng(SEED);
+  const order = shuffled(validLabels, rng);
+  console.log(`  测试顺序（seed=${SEED}）: ${order.join(', ')}`);
+
+  const infos = new Map();
+  for (const label of order) {
+    const info = await packageInfoOf(label);
+    infos.set(label, info);
+    const rev = info.revision
+      ? `@${info.revision}${info.dirty ? '(dirty)' : ''}`
+      : '';
+    console.log(
+      `  依赖 ${label.padEnd(22)} ${info.version || '-'}${rev} [${info.source || 'unknown'}]`,
+    );
+    if (info.dirty) {
+      console.warn(`  ⚠ ${label} 本地依赖有未提交修改，跑分不可复现`);
     }
   }
 
   const results = [];
-  for (let i = 0; i < buttons.length; i++) {
-    if (skip.has(i)) continue;
-    const label = labels[i].trim();
-    if (ONLY_TABLES && !ONLY_TABLES.has(label)) continue;
-    const version = await versionOf(label);
-    process.stdout.write(`  测试 ${label.padEnd(16)}`);
-
-    await page.evaluate(() => (window.__longTasks.length = 0));
-    const heap0 = await page.evaluate(
-      () => performance.memory?.usedJSHeapSize || 0,
-    );
-
-    // --- 渲染测试 ---
-    // 使用单调时钟，避免系统时间校正导致 renderMs 出现负数
-    const t0 = performance.now();
-    await buttons[i].click();
-    const render = await page.evaluate(waitRenderStable, RENDER_TIMEOUT);
-    const renderMs = Math.round(performance.now() - t0);
-    const ltRender = await page.evaluate(() => window.__longTasks.slice());
-
-    // --- 滚动测试：预热 + 多轮采样，各指标取中位数降低抖动 ---
-    await new Promise(r => setTimeout(r, 150)); // 渲染后静置，避免影响滚动采集
-    let method = 'none';
-    let moved = 0;
-    const roundStats = [];
-    const roundPxs = [];
-    const roundContentUpdates = [];
-    const roundContentUpdateRates = [];
-    const ltScrollAll = [];
-    for (let round = 0; round < WARMUP_ROUNDS + SCROLL_ROUNDS; round++) {
-      await page.evaluate(() => (window.__longTasks.length = 0));
-      const s = await page.evaluate(runScrollSession, {
-        timeoutMs: SCROLL_DURATION,
-        maxScrollPx: MAX_SCROLL_PX,
+  for (const label of order) {
+    const info = infos.get(label);
+    // 每张表独立启动浏览器，避免上一张表遗留的 JIT/堆/渲染状态影响下一张表
+    const browser = await chromium.launch({
+      headless: false,
+      args: ['--enable-precise-memory-info'],
+    });
+    try {
+      const page = await browser.newPage({
+        viewport: { width: 1600, height: 1000 },
       });
-      method = s.method;
-      moved = Math.max(moved, s.moved);
-      if (typeof s.pxPerSec === 'number') roundPxs.push(s.pxPerSec);
-      const lt = await page.evaluate(() => window.__longTasks.slice());
-      if (round >= WARMUP_ROUNDS) {
-        const fs = frameStats(s.frames, refreshMs);
-        roundStats.push(fs);
-        ltScrollAll.push(...lt);
-        if (typeof s.contentUpdates === 'number') {
-          roundContentUpdates.push(s.contentUpdates);
-          if (fs && fs.scrollDuration > 0) {
-            roundContentUpdateRates.push(
-              s.contentUpdates / (fs.scrollDuration / 1000),
-            );
+      page.on('pageerror', e =>
+        console.warn(`  [${label} pageerror]`, e.message),
+      );
+      await page.goto(`${baseUrl}#blank`, { waitUntil: 'load' });
+      await page.waitForSelector('.tab-btn');
+      await page.evaluate(installPerfHooks);
+      const labels = (await page.locator('.tab-btn').allTextContents()).map(s =>
+        s.trim(),
+      );
+      const buttonIdx = labels.indexOf(label);
+      if (buttonIdx < 0) throw new Error(`未找到 Tab: ${label}`);
+      process.stdout.write(`  测试 ${label.padEnd(22)}`);
+      await page.waitForTimeout(80);
+
+      await page.evaluate(() => (window.__longTasks.length = 0));
+      const heap0 = await page.evaluate(
+        () => performance.memory?.usedJSHeapSize || 0,
+      );
+
+      // --- 渲染测试 ---
+      // 使用单调时钟，避免系统时间校正导致 renderMs 出现负数
+      const t0 = performance.now();
+      await page.locator('.tab-btn').nth(buttonIdx).click();
+      const render = await page.evaluate(waitRenderStable, RENDER_TIMEOUT);
+      const renderMs = Math.round(performance.now() - t0);
+      const ltRender = await page.evaluate(() => window.__longTasks.slice());
+
+      // --- 滚动测试：预热 + 多轮采样，各指标取中位数降低抖动 ---
+      await new Promise(r => setTimeout(r, 150));
+
+      const measureAxis = async (axis, rounds, warmup) => {
+        let method = 'none';
+        let moved = 0;
+        const roundStats = [];
+        const roundPxs = [];
+        const roundContentUpdates = [];
+        const roundContentUpdateRates = [];
+        const ltScrollAll = [];
+        for (let round = 0; round < warmup + rounds; round++) {
+          await page.evaluate(() => (window.__longTasks.length = 0));
+          const s = await page.evaluate(runScrollSession, {
+            timeoutMs: SCROLL_DURATION,
+            maxScrollPx: MAX_SCROLL_PX,
+            axis,
+          });
+          method = s.method;
+          moved = Math.max(moved, s.moved);
+          if (typeof s.pxPerSec === 'number') roundPxs.push(s.pxPerSec);
+          const lt = await page.evaluate(() => window.__longTasks.slice());
+          if (round >= warmup) {
+            const fs = frameStats(s.frames, refreshMs);
+            roundStats.push(fs);
+            ltScrollAll.push(...lt);
+            if (typeof s.contentUpdates === 'number') {
+              roundContentUpdates.push(s.contentUpdates);
+              if (fs && fs.scrollDuration > 0) {
+                roundContentUpdateRates.push(
+                  s.contentUpdates / (fs.scrollDuration / 1000),
+                );
+              }
+            }
           }
         }
+        const valid = roundStats.filter(Boolean);
+        const stats = valid.length
+          ? {
+              avgFps: +median(valid.map(s => s.avgFps)).toFixed(1),
+              lowFps1pct: +median(valid.map(s => s.lowFps1pct)).toFixed(1),
+              p99FrameMs: +median(valid.map(s => s.p99FrameMs)).toFixed(1),
+              worstFrameMs: +median(valid.map(s => s.worstFrameMs)).toFixed(1),
+              droppedPct: +median(valid.map(s => s.droppedPct)).toFixed(1),
+            }
+          : null;
+        const contentUpdateRateVal = roundContentUpdateRates.length
+          ? +median(roundContentUpdateRates).toFixed(1)
+          : null;
+        const contentUpdatesVal = roundContentUpdates.length
+          ? Math.round(median(roundContentUpdates))
+          : '-';
+        return {
+          method,
+          moved,
+          pxPerSec: roundPxs.length ? Math.round(median(roundPxs)) : '-',
+          stats,
+          contentUpdateRateVal,
+          contentUpdatesVal,
+          ltScrollAll,
+        };
+      };
+
+      const vertical = await measureAxis('y', SCROLL_ROUNDS, WARMUP_ROUNDS);
+      if (vertical.method === 'scroll+drag' && vertical.moved === 0) {
+        console.warn(`  ⚠ ${label}: 纵向滚动容器未实际滚动，FPS 数据无效`);
       }
-    }
-    const valid = roundStats.filter(Boolean);
-    const stats = valid.length
-      ? {
-          avgFps: +median(valid.map(s => s.avgFps)).toFixed(1),
-          lowFps1pct: +median(valid.map(s => s.lowFps1pct)).toFixed(1),
-          p99FrameMs: +median(valid.map(s => s.p99FrameMs)).toFixed(1),
-          worstFrameMs: +median(valid.map(s => s.worstFrameMs)).toFixed(1),
-          droppedPct: +median(valid.map(s => s.droppedPct)).toFixed(1),
+      // 平滑 FPS = min(浏览器帧率, 内容更新帧率)：被 throttle 的表格内容更新少，体感帧率被拉低
+      const smoothFpsVal =
+        vertical.stats && vertical.contentUpdateRateVal != null
+          ? +Math.min(
+              vertical.stats.avgFps,
+              vertical.contentUpdateRateVal,
+            ).toFixed(1)
+          : '-';
+
+      let horizontal = null;
+      let hSmoothFpsVal = '-';
+      if (H_SCROLL_ENABLED && H_SCROLL_ROUNDS > 0) {
+        await new Promise(r => setTimeout(r, 120));
+        horizontal = await measureAxis('x', H_SCROLL_ROUNDS, H_WARMUP_ROUNDS);
+        const active =
+          horizontal.method !== 'none' &&
+          (horizontal.method === 'wheel' || horizontal.moved > 0);
+        if (!active) {
+          if (horizontal.method !== 'none') {
+            console.warn(`  ⚠ ${label}: 横向滚动容器未实际滚动`);
+          }
+          horizontal = { ...horizontal, stats: null };
+        } else if (horizontal.stats) {
+          const rate = horizontal.contentUpdateRateVal;
+          // 无横向 DOM 更新的表格（整行渲染）看浏览器 rAF FPS；有内容更新时取二者较小值
+          hSmoothFpsVal =
+            rate != null && rate > 0
+              ? +Math.min(horizontal.stats.avgFps, rate).toFixed(1)
+              : horizontal.stats.avgFps;
         }
-      : null;
-    const ltScroll = ltScrollAll;
-    if (method === 'scroll' && moved === 0) {
-      console.warn(`  ⚠ ${label}: 滚动容器未实际滚动，FPS 数据无效`);
+      }
+
+      const heap1 = await page.evaluate(
+        () => performance.memory?.usedJSHeapSize || 0,
+      );
+      const sum = arr => Math.round(arr.reduce((a, b) => a + b, 0));
+      const usability = USABILITY[label] || {
+        fixed: 0,
+        rowHeight: 0,
+        hVirtual: 0,
+        width: 0,
+        filtering: 0,
+        sorting: 0,
+        editing: 0,
+        export: 0,
+      };
+      // 计算功能丰富度总分（12 个维度，满分 12 分）
+      const FEATURE_KEYS = [
+        'fixed',
+        'rowHeight',
+        'hVirtual',
+        'width',
+        'filtering',
+        'sorting',
+        'editing',
+        'export',
+        'treeExpand',
+        'cellMerge',
+        'headerGroup',
+        'rangeSelection',
+      ];
+      usability.featureScore = FEATURE_KEYS.reduce(
+        (s, k) => s + (Number(usability[k]) || 0),
+        0,
+      );
+      results.push({
+        table: label,
+        url: URL_MAP[label] || '',
+        renderType: RENDER_TYPE[label] || 'Vue DOM',
+        version: info.version,
+        revision: info.revision,
+        source: info.source,
+        dirty: info.dirty,
+        renderMs,
+        firstPaintMs: Math.round(render.firstPaint),
+        domNodes: render.nodes,
+        renderLongTaskMs: sum(ltRender),
+        scrollMethod: vertical.method,
+        scrolledPx: Math.round(vertical.moved),
+        pxPerSec: vertical.pxPerSec,
+        contentUpdates: vertical.contentUpdatesVal,
+        contentUpdateRate: vertical.contentUpdateRateVal ?? '-',
+        smoothFps: smoothFpsVal,
+        avgFps: vertical.stats?.avgFps ?? '-',
+        lowFps1pct: vertical.stats?.lowFps1pct ?? '-',
+        p99FrameMs: vertical.stats?.p99FrameMs ?? '-',
+        worstFrameMs: vertical.stats?.worstFrameMs ?? '-',
+        droppedPct: vertical.stats?.droppedPct ?? '-',
+        scrollLongTaskMs: sum(vertical.ltScrollAll),
+        hScrollMethod: horizontal ? horizontal.method : 'skipped',
+        hScrolledPx: horizontal ? Math.round(horizontal.moved) : 0,
+        hPxPerSec: horizontal ? horizontal.pxPerSec : '-',
+        hContentUpdates:
+          horizontal && horizontal.stats ? horizontal.contentUpdatesVal : '-',
+        hContentUpdateRate:
+          horizontal && horizontal.stats
+            ? (horizontal.contentUpdateRateVal ?? '-')
+            : '-',
+        hSmoothFps: hSmoothFpsVal,
+        hAvgFps: horizontal?.stats?.avgFps ?? '-',
+        hLowFps1pct: horizontal?.stats?.lowFps1pct ?? '-',
+        hP99FrameMs: horizontal?.stats?.p99FrameMs ?? '-',
+        hWorstFrameMs: horizontal?.stats?.worstFrameMs ?? '-',
+        hDroppedPct: horizontal?.stats?.droppedPct ?? '-',
+        hScrollLongTaskMs:
+          horizontal && horizontal.stats
+            ? sum(horizontal.ltScrollAll)
+            : 0,
+        heapDeltaMB: +((heap1 - heap0) / 1048576).toFixed(1),
+        timeout: render.timeout,
+        usability,
+        easeOfUse: EASE_OF_USE[label] || { score: 0, note: '' },
+      });
+      const r = results[results.length - 1];
+      console.log(
+        ` 渲染 ${r.renderMs}ms | 纵向 ${r.smoothFps}fps（滚动 ${r.pxPerSec}px/s / 内容 ${r.contentUpdateRate}/s / 掉帧 ${r.droppedPct}% / 1%low ${r.lowFps1pct}fps） | 横向 ${r.hSmoothFps}fps（${r.hScrollMethod} / 内容 ${r.hContentUpdateRate}/s / 掉帧 ${r.hDroppedPct}%）`,
+      );
+    } finally {
+      await browser.close();
     }
-
-    const heap1 = await page.evaluate(
-      () => performance.memory?.usedJSHeapSize || 0,
-    );
-
-    const sum = arr => Math.round(arr.reduce((a, b) => a + b, 0));
-    const usability = USABILITY[label] || {
-      fixed: 0,
-      rowHeight: 0,
-      hVirtual: 0,
-      width: 0,
-      filtering: 0,
-      sorting: 0,
-      editing: 0,
-      export: 0,
-    };
-    // 计算功能丰富度总分（12 个维度，满分 12 分）
-    const FEATURE_KEYS = [
-      'fixed',
-      'rowHeight',
-      'hVirtual',
-      'width',
-      'filtering',
-      'sorting',
-      'editing',
-      'export',
-      'treeExpand',
-      'cellMerge',
-      'headerGroup',
-      'rangeSelection',
-    ];
-    usability.featureScore = FEATURE_KEYS.reduce(
-      (s, k) => s + (Number(usability[k]) || 0),
-      0,
-    );
-    // 平滑 FPS = min(浏览器帧率, 内容更新帧率)：被 throttle 的表格内容更新少，体感帧率被拉低
-    const contentUpdateRateVal = roundContentUpdateRates.length
-      ? +median(roundContentUpdateRates).toFixed(1)
-      : null;
-    const smoothFpsVal =
-      stats && contentUpdateRateVal != null
-        ? +Math.min(stats.avgFps, contentUpdateRateVal).toFixed(1)
-        : '-';
-    results.push({
-      table: label,
-      url: URL_MAP[label] || '',
-      renderType: RENDER_TYPE[label] || 'Vue DOM',
-      version,
-      renderMs,
-      firstPaintMs: Math.round(render.firstPaint),
-      domNodes: render.nodes,
-      renderLongTaskMs: sum(ltRender),
-      scrollMethod: method,
-      scrolledPx: Math.round(moved),
-      pxPerSec: roundPxs.length ? Math.round(median(roundPxs)) : '-',
-      contentUpdates:
-        roundContentUpdates.length ? Math.round(median(roundContentUpdates)) : '-',
-      contentUpdateRate: contentUpdateRateVal ?? '-',
-      smoothFps: smoothFpsVal,
-      avgFps: stats?.avgFps ?? '-',
-      lowFps1pct: stats?.lowFps1pct ?? '-',
-      p99FrameMs: stats?.p99FrameMs ?? '-',
-      worstFrameMs: stats?.worstFrameMs ?? '-',
-      droppedPct: stats?.droppedPct ?? '-',
-      scrollLongTaskMs: sum(ltScroll),
-      heapDeltaMB: +((heap1 - heap0) / 1048576).toFixed(1),
-      timeout: render.timeout,
-      usability,
-      easeOfUse: EASE_OF_USE[label] || { score: 0, note: '' },
-    });
-    const r = results[results.length - 1];
-    console.log(
-      ` 渲染 ${r.renderMs}ms | 滚动速度 ${r.pxPerSec}px/s | 平滑 ${r.smoothFps}fps（浏览器 ${r.avgFps}fps / 内容更新 ${r.contentUpdateRate}/s）| 掉帧率 ${r.droppedPct}% | 1%low ${r.lowFps1pct}fps`,
-    );
   }
 
-  await browser.close();
   server.close();
 
   // ---------------- 输出报告 ----------------
@@ -909,6 +1152,8 @@ async function main() {
   console.table(
     results.map(r => ({
       表格: r.table,
+      '版本/提交':
+        (r.version || '-') + (r.revision ? `@${r.revision}` : '') + (r.dirty ? ' (dirty)' : ''),
       '渲染耗时(ms)': r.renderMs,
       '首次出现(ms)': r.firstPaintMs,
       '渲染长任务(ms)': r.renderLongTaskMs,
@@ -924,6 +1169,9 @@ async function main() {
       '最差帧(ms)': r.worstFrameMs,
       '掉帧率(%)': r.droppedPct,
       '滚动长任务(ms)': r.scrollLongTaskMs,
+      横向方式: r.hScrollMethod,
+      横向平滑FPS: r.hSmoothFps,
+      横向掉帧率: r.hDroppedPct,
       '堆增量(MB)': r.heapDeltaMB,
       '功能丰富度(x/12)':
         r.usability.featureScore + '/12',
@@ -979,6 +1227,14 @@ async function main() {
         scrollDuration: SCROLL_DURATION,
         maxScrollPx: MAX_SCROLL_PX,
         refreshHz: Math.round(1000 / refreshMs),
+        scrollRounds: SCROLL_ROUNDS,
+        warmupRounds: WARMUP_ROUNDS,
+        hScrollRounds: H_SCROLL_ENABLED ? H_SCROLL_ROUNDS : 0,
+        hWarmupRounds: H_SCROLL_ENABLED ? H_WARMUP_ROUNDS : 0,
+        hScrollEnabled: H_SCROLL_ENABLED,
+        seed: SEED,
+        order,
+        browserPerTable: true,
       }),
     );
   await writeFile(reportPath, html, 'utf-8');

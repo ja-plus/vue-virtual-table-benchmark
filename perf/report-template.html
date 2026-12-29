@@ -14,7 +14,30 @@
     color: #333;
   }
   .container { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
+  .report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+  }
   h1 { font-size: 24px; margin: 8px 0 4px; }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #666;
+  }
+  .lang-switch select {
+    font: inherit;
+    padding: 4px 8px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+  }
   h2 { font-size: 17px; margin: 28px 0 12px; border-left: 4px solid #5b8ff9; padding-left: 8px; }
   .meta { color: #888; font-size: 13px; line-height: 1.8; }
   .rank-note {
@@ -84,11 +107,18 @@
   th, td { border: 1px solid #eee; padding: 7px 10px; text-align: right; white-space: nowrap; }
   th { background: #fafafa; font-weight: 600; }
   th:first-child, td:first-child { text-align: left; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
   tr:hover td { background: #e6f7ff; transition: background 0.15s; }
   tr:hover td.best { background: #d9f5dc; }
   tr:hover td.worst { background: #ffe7e3; }
   td.best { color: #389e0d; font-weight: bold; background: #f6ffed; }
   td.worst { color: #cf1322; background: #fff1f0; }
+  /* 斑马纹不覆盖最优/最差高亮与悬停态 */
+  tbody tr:nth-child(even) td.best { background: #f6ffed; }
+  tbody tr:nth-child(even) td.worst { background: #fff1f0; }
+  tbody tr:nth-child(even):hover td { background: #e6f7ff; }
+  tbody tr:nth-child(even):hover td.best { background: #d9f5dc; }
+  tbody tr:nth-child(even):hover td.worst { background: #ffe7e3; }
   .table-scroll { overflow-x: auto; }
   #dataTable th:first-child,
   #dataTable td:first-child {
@@ -100,7 +130,9 @@
     min-width: 140px;
   }
   #dataTable thead th:first-child { background: #fafbfc; }
+  #dataTable tbody tr:nth-child(even) td:first-child { background: #f8fafc; }
   #dataTable tr:hover td:first-child { background: #f5f5f5; }
+  #dataTable tbody tr:nth-child(even):hover td:first-child { background: #f5f5f5; }
   #dataTable td:first-child.best { background: #d9f5dc; }
   #dataTable td:first-child.worst { background: #ffe7e3; }
   #dataTable th:first-child::after,
@@ -126,7 +158,33 @@
   .u-num { display: flex; gap: 14px; font-size: 13px; font-weight: 600; }
   .u-num .u-total { color: #1f2329; }
   #usabilityTable th { text-align: center; }
+  #usabilityTable td { text-align: center; }
   #usabilityTable td:first-child { text-align: left; }
+  .feature-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: #666;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    background: #fafbfc;
+    border: 1px solid #eee;
+    border-radius: 8px;
+  }
+  .feature-legend-title { font-size: 12px; color: #999; }
+  .feature-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .mark-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+  }
   #usabilityTable a, #easeTable a, #dataTable a { color: inherit; text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 2px; }
   #usabilityTable a:hover, #easeTable a:hover, #dataTable a:hover { color: #1677ff; text-decoration-color: #1677ff; }
   #usabilityTable .u-score { font-weight: bold; color: #1f2329; }
@@ -204,29 +262,38 @@
 </head>
 <body>
 <nav class="side-nav" id="sideNav">
-  <button class="side-nav-toggle" id="navToggle" aria-label="切换导航">☰</button>
+  <button class="side-nav-toggle" id="navToggle" aria-label="切换导航" data-i18n-aria-label="navToggle">☰</button>
   <div class="side-nav-links" id="navLinks">
-    <a href="#radar" data-section="radar">雷达图</a>
-    <a href="#features" data-section="features">功能丰富度</a>
-    <a href="#ease" data-section="ease">易用性</a>
-    <a href="#detail" data-section="detail">指标明细</a>
-    <a href="#charts" data-section="charts">维度对比</a>
+    <a href="#radar" data-section="radar" data-i18n="navRadar">雷达图</a>
+    <a href="#features" data-section="features" data-i18n="navFeatures">功能丰富度</a>
+    <a href="#ease" data-section="ease" data-i18n="navEase">易用性</a>
+    <a href="#detail" data-section="detail" data-i18n="navDetail">指标明细</a>
+    <a href="#charts" data-section="charts" data-i18n="navCharts">维度对比</a>
   </div>
 </nav>
 <div class="container">
-  <h1>表格性能自动化测试报告</h1>
+  <div class="report-header">
+    <h1 data-i18n="pageTitle">表格性能自动化测试报告</h1>
+    <label class="lang-switch">
+      <span data-i18n="language">语言</span>
+      <select id="langSelect">
+        <option value="zh">简体中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
   <div class="meta" id="meta"></div>
-  <div class="rank-note">
+  <div class="rank-note" data-i18n-html="rankNote">
     排名仅统计表格组件：vue-virtual-scroller、virtua、vueuc(VirtualList) 为通用虚拟列表组件，
     不属于表格组件，不加入排名（实现代码保留于 src/vue/ 下，但未注册进应用）。<br>
     滚动性能以「平滑 FPS」为主指标：它同时受内容更新帧率与主线程 rAF 节奏约束；
     「浏览器平均 FPS / 掉帧率」用于诊断主线程是否阻塞，不能单独等同于内容流畅度。
   </div>
   <div class="report-links">
-    <a href="./" target="_blank" rel="noopener">▶ 在线对比应用（构建产物首页）</a>
+    <a href="./" target="_blank" rel="noopener" data-i18n="onlineApp">▶ 在线对比应用（构建产物首页）</a>
   </div>
 
-  <h2>综合评分雷达图</h2>
+  <h2 data-i18n="secRadar">综合评分雷达图</h2>
   <div class="card radar-wrap">
     <div class="radar-main">
       <div class="radar-current" id="radarTitle">-</div>
@@ -238,13 +305,19 @@
     </div>
   </div>
 
-  <h2 id="features">功能丰富度对比</h2>
+  <h2 id="features" data-i18n="secFeatures">功能丰富度对比</h2>
   <div class="card">
     <div class="usability-stats" id="usabilityStats"></div>
+    <div class="feature-legend" aria-label="图例" data-i18n-aria-label="legend">
+      <span class="feature-legend-title" data-i18n="legend">图例</span>
+      <span class="feature-legend-item"><span class="mark-ok mark-icon">✓</span><span data-i18n="supported">支持</span></span>
+      <span class="feature-legend-item"><span class="mark-part mark-icon">△</span><span data-i18n="partial">部分支持</span></span>
+      <span class="feature-legend-item"><span class="mark-no mark-icon">✕</span><span data-i18n="unsupported">不支持</span></span>
+    </div>
     <div class="table-scroll">
       <table id="usabilityTable"></table>
     </div>
-    <div class="note">
+    <div class="note" data-i18n-html="featuresNote">
       判定口径：列固定 = 是否支持左右固定列（TDesign 左右固定互斥计部分）；<br>
       行高控制 = 是否原生支持设置行高（经 CSS 压缩实现计部分，如 surely-vue / naive-ui / tdesign / primevue）；<br>
       横向虚拟列表 = 列级虚拟化，横向滚动只渲染可见列（整行渲染、仅容器横向滚动计不支持；库原生支持但当前版本缺陷未启用计部分支持，如 naive-ui 2.44.1 的 virtual-scroll-x 固定列错位）；<br>
@@ -253,29 +326,28 @@
       单元格编辑 = 内置行内编辑能力；导出 = 内置导出 CSV/Excel 能力；<br>
       树形/展开行 = 树形数据或行展开详细视图（仅展开行计部分，如 naive-ui / element-plus 等）；<br>
       合并单元格 = 内置单元格合并 API（rowspan/colspan）；表头分组 = 多级列头分组；<br>
-      区域选择 = 鼠标拖拽或 Shift+click 选择多单元格区域。<br>
-      ✓ 支持　△ 部分　✕ 不支持。
+      区域选择 = 鼠标拖拽或 Shift+click 选择多单元格区域。
     </div>
   </div>
 
-  <h2 id="ease">易用性主观评分</h2>
+  <h2 id="ease" data-i18n="secEase">易用性主观评分</h2>
   <div class="card">
     <div class="usability-stats" id="easeStats"></div>
     <div class="table-scroll">
       <table id="easeTable"></table>
     </div>
-    <div class="note">
+    <div class="note" data-i18n-html="easeNote">
       易用性为作者在接入本项目（10000 行 × 40 列、左右固定列、横纵虚拟滚动）过程中的主观评分（5 分制，0.5 分档），
       评估维度：配置复杂度 / 文档质量 / 类型提示与 API 设计 / 开箱即用程度。
     </div>
   </div>
 
-  <h2 id="detail">指标明细</h2>
+  <h2 id="detail" data-i18n="secDetail">指标明细</h2>
   <div class="card">
     <div class="table-scroll">
       <table id="dataTable"></table>
     </div>
-    <div class="note">
+    <div class="note" data-i18n-html="detailNote">
       绿色 = 该列最优，红色 = 该列最差。<br>
       渲染耗时 = 点击 Tab → DOM 稳定（含异步 chunk 加载）；<br>
       DOM 节点数 = 表格渲染稳定时的 DOM 元素总数，越低说明虚拟化越彻底；<br>
@@ -290,9 +362,9 @@
     </div>
   </div>
 
-  <h2 id="charts">各维度对比</h2>
+  <h2 id="charts" data-i18n="secCharts">各维度对比</h2>
   <div class="chart-grid" id="chartGrid"></div>
-  <div class="note" style="margin-top:14px">条形图按优劣排序，最好的排最上面（★ 为该维度最优）。</div>
+  <div class="note" style="margin-top:14px" data-i18n="chartsNote">条形图按优劣排序，最好的排最上面（★ 为该维度最优）。</div>
 </div>
 
 <script>
@@ -300,6 +372,392 @@
   // __DATA__ / __META__ 为占位符，由 run-perf.mjs 生成报告时替换为真实数据
   var DATA = __DATA__; // eslint-disable-line
   var META = __META__; // eslint-disable-line
+
+  // ---------------- 多语言 ----------------
+  var LANG_STORAGE_KEY = 'perf-report-lang';
+  var SUPPORTED_LANGS = ['zh', 'en'];
+  var I18N = {
+    zh: {
+      pageTitle: '表格性能自动化测试报告',
+      language: '语言',
+      navToggle: '切换导航',
+      navRadar: '雷达图',
+      navFeatures: '功能丰富度',
+      navEase: '易用性',
+      navDetail: '指标明细',
+      navCharts: '维度对比',
+      rankNote:
+        '排名仅统计表格组件：vue-virtual-scroller、virtua、vueuc(VirtualList) 为通用虚拟列表组件，' +
+        '不属于表格组件，不加入排名（实现代码保留于 src/vue/ 下，但未注册进应用）。<br>' +
+        '滚动性能以纵向「平滑 FPS」为主指标：它同时受内容更新帧率与主线程 rAF 节奏约束；' +
+        '「浏览器平均 FPS / 掉帧率」用于诊断主线程是否阻塞，不能单独等同于内容流畅度。<br>' +
+        '综合评分雷达为 6 个维度归一化后的等权平均，不等同于纯滚动性能排名；横向滚动指标单独列出。',
+      onlineApp: '▶ 在线对比应用（构建产物首页）',
+      secRadar: '综合评分雷达图',
+      secFeatures: '功能丰富度对比',
+      legend: '图例',
+      supported: '支持',
+      partial: '部分支持',
+      unsupported: '不支持',
+      featuresNote:
+        '判定口径：列固定 = 是否支持左右固定列（TDesign 左右固定互斥计部分）；<br>' +
+        '行高控制 = 是否原生支持设置行高（经 CSS 压缩实现计部分，如 surely-vue / naive-ui / tdesign / primevue）；<br>' +
+        '横向虚拟列表 = 列级虚拟化，横向滚动只渲染可见列（整行渲染、仅容器横向滚动计不支持；库原生支持但当前版本缺陷未启用计部分支持，如 naive-ui 2.44.1 的 virtual-scroll-x 固定列错位）；<br>' +
+        '宽度控制 = 容器宽度自适应铺满（element TableV2 需 ResizeObserver 动态控制计部分）；<br>' +
+        '列筛选 = 列头内置筛选器，无需手动实现；列排序 = 列头内置排序触发；<br>' +
+        '单元格编辑 = 内置行内编辑能力；导出 = 内置导出 CSV/Excel 能力；<br>' +
+        '树形/展开行 = 树形数据或行展开详细视图（仅展开行计部分，如 naive-ui / element-plus 等）；<br>' +
+        '合并单元格 = 内置单元格合并 API（rowspan/colspan）；表头分组 = 多级列头分组；<br>' +
+        '区域选择 = 鼠标拖拽或 Shift+click 选择多单元格区域。',
+      secEase: '易用性主观评分',
+      easeNote:
+        '易用性为作者在接入本项目（10000 行 × 40 列、左右固定列、横纵虚拟滚动）过程中的主观评分（5 分制，0.5 分档），' +
+        '评估维度：配置复杂度 / 文档质量 / 类型提示与 API 设计 / 开箱即用程度。',
+      secDetail: '指标明细',
+      detailNote:
+        '绿色 = 该列最优，红色 = 该列最差。<br>' +
+        '渲染耗时 = 点击 Tab → DOM 稳定（含异步 chunk 加载）；<br>' +
+        'DOM 节点数 = 表格渲染稳定时的 DOM 元素总数，越低说明虚拟化越彻底；<br>' +
+        '滚动速度 = 会话中持久化的 scrollTop 绝对位移 / 时长（px/s），避免把被库回写覆盖的瞬间赋值计入；<br>' +
+        '内容更新率 = 发生内容变更（DOM mutation / canvas 重绘帧）的帧数每秒；<br>' +
+        '平滑 FPS = min(浏览器 rAF 平均 FPS, 内容更新率)，是滚动流畅度的主指标；<br>' +
+        '浏览器平均 FPS = rAF 回调频率，仅反映主线程是否被阻塞（不等于每帧都有内容更新）；<br>' +
+        '掉帧率 = 漏过的屏幕刷新周期数 ÷ 应有刷新周期数，每帧按「帧耗时 ÷ 实测刷新周期」折算漏帧数（长时间阻塞的一帧会按漏过多个周期计入，避免慢表格因回调少而少计）；<br>' +
+        'scroll = rAF 回调后宏任务驱动 scrollTop/scrollLeft（两阶段：翻页滚动 + 500/300ms 快速拖动）， wheel = 合成滚轮事件（canvas 渲染表格如 VTable、canvas-vue-table）；<br>' +
+        '实际滚动(px) 为会话中各阶段实际持久化的绝对位移之和，wheel 方式无可读滚动距离；<br>' +
+        '横向平滑 FPS = 无横向 DOM 内容更新（整行渲染）时取浏览器 rAF 平均 FPS，有横向内容更新时取 min(rAF FPS, 内容更新率)；<br>' +
+        '版本/提交：本地 file: 依赖读取其源码仓库的 git HEAD 短 commit，dirty 表示工作区存在未提交修改；<br>' +
+        '轮数：默认 1 轮预热 + 5 轮正式（纵向）、1 轮预热 + 3 轮正式（横向），每张表独立启动浏览器并随机顺序测量，各指标取中位数。',
+      secCharts: '各维度对比',
+      chartsNote: '条形图按优劣排序，最好的排最上面（★ 为该维度最优）。',
+      metaTime: '时间：',
+      metaEnv: '　|　环境：headed chromium, viewport 1600x1000, 生产构建',
+      metaRefresh: '，屏幕刷新率约 ',
+      metaHz: 'Hz',
+      metaData: '　|　数据：10000 行 × 40 列，滚动会话：rAF 帧后驱动 scrollTop/scrollLeft（两阶段：翻页 + 500/300ms 快速拖动，单方向上限 ',
+      metaDataEnd: 'px）',
+      metaRounds: '轮数：纵向预热 {warmup} + 正式 {rounds}；横向预热 {hwarmup} + 正式 {hrounds}',
+      metaOrder: '顺序：每表独立浏览器，seed={seed}，顺序 {order}',
+      dimRenderMs: '渲染速度',
+      dimFeatureScore: '功能丰富度',
+      dimSmoothFps: '平滑FPS',
+      dimContentUpdateRate: '内容更新频次',
+      dimDroppedPct: '掉帧率',
+      dimEaseScore: '易用性',
+      colon: '：',
+      radarLine: '{score} 分（第 {rank}/{total} 名）',
+      featFixed: '列固定',
+      featRowHeight: '行高控制',
+      featHVirtual: '横向虚拟列表',
+      featWidth: '宽度控制',
+      featFiltering: '列筛选',
+      featSorting: '列排序',
+      featEditing: '单元格编辑',
+      featExport: '导出',
+      featTreeExpand: '树形/展开行',
+      featCellMerge: '合并单元格',
+      featHeaderGroup: '表头分组',
+      featRangeSelection: '区域选择',
+      featAllOk: '十二维全部达标',
+      thTable: '表格',
+      thSupport: '支持度',
+      easeAvg: '平均分',
+      easeHigh: '≥4 分（易上手）',
+      thRating: '评分',
+      thReason: '主观理由',
+      colRenderType: '渲染方式',
+      colVersion: '版本',
+      colRevision: '提交',
+      colRenderMs: '渲染耗时(ms)',
+      colFirstPaintMs: '首次出现(ms)',
+      colRenderLongTaskMs: '渲染长任务(ms)',
+      colDomNodes: 'DOM节点数',
+      colScrollMethod: '滚动方式',
+      colScrolledPx: '实际滚动(px)',
+      colPxPerSec: '滚动速度(px/s)',
+      colContentUpdates: '内容更新次数',
+      colContentUpdateRate: '内容更新率(帧/s)',
+      colSmoothFps: '平滑FPS(主指标)',
+      colAvgFps: '浏览器rAF FPS(诊断)',
+      colLowFps1pct: '1%low FPS',
+      colP99FrameMs: 'p99帧(ms)',
+      colWorstFrameMs: '最差帧(ms)',
+      colDroppedPct: '掉帧率(%)',
+      colScrollLongTaskMs: '滚动长任务(ms)',
+      colHScrollMethod: '横向滚动方式',
+      colHPxPerSec: '横向速度(px/s)',
+      colHContentUpdateRate: '横向更新率(帧/s)',
+      colHSmoothFps: '横向平滑FPS',
+      colHDroppedPct: '横向掉帧率(%)',
+      colHeapDeltaMB: '堆增量(MB)',
+      chartRenderMs: '渲染耗时',
+      chartFirstPaintMs: '首次出现',
+      chartDomNodes: 'DOM节点数',
+      chartRenderLongTaskMs: '渲染长任务阻塞',
+      chartPxPerSec: '滚动速度',
+      chartContentUpdateRate: '内容更新率',
+      chartSmoothFps: '平滑 FPS（主指标）',
+      chartAvgFps: '浏览器平均 FPS（主线程诊断）',
+      chartLowFps1pct: '1% low FPS',
+      chartP99FrameMs: 'p99 帧耗时',
+      chartWorstFrameMs: '最差帧耗时',
+      chartDroppedPct: '掉帧率',
+      chartScrollLongTaskMs: '滚动长任务阻塞',
+      chartHSmoothFps: '横向平滑 FPS',
+      chartHDroppedPct: '横向掉帧率',
+      chartHeapDeltaMB: '堆内存增量',
+      lowerBetter: '（越低越好）',
+      higherBetter: '（越高越好）',
+      unitCount: '个',
+      unitFramesPerSec: '帧/s',
+    },
+    en: {
+      pageTitle: 'Table Performance Automated Test Report',
+      language: 'Language',
+      navToggle: 'Toggle navigation',
+      navRadar: 'Radar',
+      navFeatures: 'Feature Richness',
+      navEase: 'Usability',
+      navDetail: 'Metrics',
+      navCharts: 'Comparisons',
+      rankNote:
+        'Rankings only include table components: vue-virtual-scroller, virtua, and vueuc(VirtualList) are generic virtual list components, ' +
+        'not table components, so they are excluded from the ranking (their implementations remain under src/vue/, but are not registered in the app).<br>' +
+        'Scroll performance uses "Smooth FPS" as the primary metric: it is constrained by both content update rate and main-thread rAF cadence; ' +
+        '"Browser average FPS / Dropped frame rate" are used to diagnose main-thread blocking and do not alone represent content smoothness.<br>' +
+        'The overall score radar is the equal-weight average of 6 normalized dimensions and is not the same as a pure scroll-performance ranking; horizontal scrolling metrics are listed separately.',
+      onlineApp: '▶ Online comparison app (built site home)',
+      secRadar: 'Overall Score Radar',
+      secFeatures: 'Feature Richness Comparison',
+      legend: 'Legend',
+      supported: 'Supported',
+      partial: 'Partial',
+      unsupported: 'Unsupported',
+      featuresNote:
+        'Criteria: Fixed columns = supports left/right fixed columns (TDesign left/right are mutually exclusive, counted as partial);<br>' +
+        'Row height = natively supports setting row height (CSS-compression workarounds count as partial, e.g. surely-vue / naive-ui / tdesign / primevue);<br>' +
+        'Horizontal virtualization = column-level virtualization; horizontal scrolling renders only visible columns (full-row rendering with only horizontal container scrolling counts as unsupported; natively supported but disabled due to a bug in the current version counts as partial, e.g. fixed-column misalignment with virtual-scroll-x in naive-ui 2.44.1);<br>' +
+        'Width control = container width fills available space automatically (element TableV2 requires dynamic ResizeObserver control, counted as partial);<br>' +
+        'Column filtering = built-in filter in column headers, no manual implementation needed; Column sorting = built-in header sorting trigger;<br>' +
+        'Cell editing = built-in inline editing; Export = built-in CSV/Excel export;<br>' +
+        'Tree/expandable rows = tree data or expandable row detail view (expandable row only counts as partial, e.g. naive-ui / element-plus);<br>' +
+        'Cell merging = built-in cell merge API (rowspan/colspan); Grouped headers = multi-level column header grouping;<br>' +
+        'Range selection = select multiple cells by mouse drag or Shift+click.',
+      secEase: 'Subjective Usability Rating',
+      easeNote:
+        "Usability is the author's subjective rating (5-point scale, 0.5 increments) while integrating this project (10,000 rows × 40 columns, fixed left/right columns, horizontal and vertical virtual scrolling), " +
+        'evaluated by: configuration complexity / documentation quality / type hints and API design / out-of-the-box experience.',
+      secDetail: 'Metrics Details',
+      detailNote:
+        'Green = best in that column, red = worst in that column.<br>' +
+        'Render time = click Tab → DOM stable (including async chunk loading);<br>' +
+        'DOM nodes = total DOM elements when table rendering is stable; lower means more complete virtualization;<br>' +
+        'Scroll speed = persistent absolute scrollTop displacement / duration during the session (px/s), avoiding instantaneous assignments overwritten by the library;<br>' +
+        'Content update rate = frames per second in which content changes (DOM mutation / canvas repaint frame);<br>' +
+        'Smooth FPS = min(browser rAF average FPS, content update rate), the primary metric for scroll smoothness;<br>' +
+        'Browser average FPS = rAF callback frequency, reflecting only whether the main thread is blocked (not equal to content updating every frame);<br>' +
+        'Dropped frame rate = missed screen refresh cycles ÷ expected refresh cycles; each frame is converted using "frame duration ÷ measured refresh interval" (a frame blocked for a long time counts as multiple missed cycles, avoiding undercounting slow tables with few callbacks);<br>' +
+        'scroll = macrotask drives scrollTop/scrollLeft after rAF callback (two phases: page scroll + 500/300ms fast drag), ' +
+        'wheel = synthetic wheel events (canvas-rendered tables such as VTable, canvas-vue-table);<br>' +
+        'Actual scrolled (px) = sum of absolute displacements actually persisted across all phases in the session; wheel mode has no readable scroll distance;<br>' +
+        'Horizontal Smooth FPS = browser rAF average FPS when there are no horizontal DOM content updates (full-row rendering), otherwise min(rAF FPS, content update rate);<br>' +
+        'Version / revision: local file: dependencies read the short git HEAD commit of their source repo; dirty means uncommitted changes exist;<br>' +
+        'Rounds: default 1 warm-up + 5 measured (vertical), 1 warm-up + 3 measured (horizontal); each table launches an independent browser in randomized order and takes the median of each metric.',
+      secCharts: 'Dimension Comparisons',
+      chartsNote: 'Bars are sorted by performance, best on top (★ marks the best in that dimension).',
+      metaTime: 'Time: ',
+      metaEnv: '　|　Environment: headed chromium, viewport 1600x1000, production build',
+      metaRefresh: ', screen refresh rate ~',
+      metaHz: 'Hz',
+      metaData: '　|　Data: 10,000 rows × 40 columns, scroll session: scrollTop/scrollLeft driven after rAF (two phases: page scroll + 500/300ms fast drag, max ',
+      metaDataEnd: 'px per direction)',
+      metaRounds: 'Rounds: vertical warm-up {warmup} + measured {rounds}; horizontal warm-up {hwarmup} + measured {hrounds}',
+      metaOrder: 'Order: independent browser per table, seed={seed}, order {order}',
+      dimRenderMs: 'Render Speed',
+      dimFeatureScore: 'Feature Richness',
+      dimSmoothFps: 'Smooth FPS',
+      dimContentUpdateRate: 'Content Update Rate',
+      dimDroppedPct: 'Dropped Frame Rate',
+      dimEaseScore: 'Usability',
+      colon: ': ',
+      radarLine: '{score} pts (rank {rank}/{total})',
+      featFixed: 'Fixed Columns',
+      featRowHeight: 'Row Height',
+      featHVirtual: 'Horizontal Virtualization',
+      featWidth: 'Width Control',
+      featFiltering: 'Column Filtering',
+      featSorting: 'Column Sorting',
+      featEditing: 'Cell Editing',
+      featExport: 'Export',
+      featTreeExpand: 'Tree / Expandable Rows',
+      featCellMerge: 'Cell Merging',
+      featHeaderGroup: 'Grouped Headers',
+      featRangeSelection: 'Range Selection',
+      featAllOk: 'All 12 features fully supported',
+      thTable: 'Table',
+      thSupport: 'Support',
+      easeAvg: 'Average',
+      easeHigh: '≥4 (Easy to use)',
+      thRating: 'Rating',
+      thReason: 'Rationale',
+      colRenderType: 'Render Type',
+      colVersion: 'Version',
+      colRevision: 'Revision',
+      colRenderMs: 'Render Time (ms)',
+      colFirstPaintMs: 'First Appearance (ms)',
+      colRenderLongTaskMs: 'Render Long Tasks (ms)',
+      colDomNodes: 'DOM Nodes',
+      colScrollMethod: 'Scroll Method',
+      colScrolledPx: 'Actual Scrolled (px)',
+      colPxPerSec: 'Scroll Speed (px/s)',
+      colContentUpdates: 'Content Updates',
+      colContentUpdateRate: 'Content Update Rate (frames/s)',
+      colSmoothFps: 'Smooth FPS (Primary)',
+      colAvgFps: 'Browser rAF FPS (Diagnostic)',
+      colLowFps1pct: '1% Low FPS',
+      colP99FrameMs: 'p99 Frame (ms)',
+      colWorstFrameMs: 'Worst Frame (ms)',
+      colDroppedPct: 'Dropped Frames (%)',
+      colScrollLongTaskMs: 'Scroll Long Tasks (ms)',
+      colHScrollMethod: 'H-Scroll Method',
+      colHPxPerSec: 'H-Scroll Speed (px/s)',
+      colHContentUpdateRate: 'H-Content Update Rate (frames/s)',
+      colHSmoothFps: 'H-Smooth FPS',
+      colHDroppedPct: 'H-Dropped Frames (%)',
+      colHeapDeltaMB: 'Heap Delta (MB)',
+      chartRenderMs: 'Render Time',
+      chartFirstPaintMs: 'First Appearance',
+      chartDomNodes: 'DOM Nodes',
+      chartRenderLongTaskMs: 'Render Long Task Blocking',
+      chartPxPerSec: 'Scroll Speed',
+      chartContentUpdateRate: 'Content Update Rate',
+      chartSmoothFps: 'Smooth FPS (Primary)',
+      chartAvgFps: 'Browser Average FPS (Main-thread Diagnostic)',
+      chartLowFps1pct: '1% low FPS',
+      chartP99FrameMs: 'p99 Frame Time',
+      chartWorstFrameMs: 'Worst Frame Time',
+      chartDroppedPct: 'Dropped Frame Rate',
+      chartScrollLongTaskMs: 'Scroll Long Task Blocking',
+      chartHSmoothFps: 'Horizontal Smooth FPS',
+      chartHDroppedPct: 'Horizontal Dropped Frame Rate',
+      chartHeapDeltaMB: 'Heap Memory Delta',
+      lowerBetter: ' (lower is better)',
+      higherBetter: ' (higher is better)',
+      unitCount: 'nodes',
+      unitFramesPerSec: 'frames/s',
+    },
+  };
+
+  // 易用性主观理由的英文翻译（按表格名匹配，未命中时回退原文）
+  var EASE_NOTE_EN = {
+    'stk-table-vue': 'Concise configuration, intuitive API, complete documentation, works out of the box',
+    'stk-table-vue-flash':
+      'stk-table-vue with flash enabled (imperative DOM tbody rendering acceleration); requires registering the useFlash feature, API unchanged',
+    'stk-table-vue-vapor':
+      "stk-table-vue's Vue 3.6 Vapor mode branch (fine-grained reactivity updates the DOM directly), API unchanged",
+    'vxe-table': 'Comprehensive features but many configuration options, extensive docs, steep learning curve',
+    'naive-ui': 'Complete type definitions, clear documentation, virtual table works out of the box',
+    'element-plus': 'Complete Chinese documentation, mature ecosystem; parts of TableV2 need custom wrapping',
+    'arco-design': 'Clean API and clear documentation, but weak for large-data scenarios',
+    tdesign: 'Easy to get started but documentation lacks detail; virtual scrolling configuration requires exploration',
+    'ant-design-vue(surely-vue)': 'Inherits the antd configuration system, sparse docs; enabling hVirtual requires trial and error',
+    vuetify: 'Complete documentation and consistent style; virtual table API changes a lot between versions',
+    primevue: 'Rich documentation but v4 theming requires extra setup; easy to hit pitfalls when getting started',
+    'v-table': 'Unusual canvas rendering model; configuration model has a steep learning curve',
+    'ag-grid': 'Complete docs and examples, powerful features, but many concepts and community edition has feature limits',
+    'tanstack-virtual': 'Clean headless API, but UI, fixed columns, and headers all need to be written manually',
+    revogrid:
+      'Web Component works with zero configuration and performs strongly, but Vue integration needs a loader registration and docs are low-level',
+    'canvas-vue-table':
+      'Clean API and fairly complete docs, supports fixed rowHeight; small ecosystem, horizontal scrolling is not column-by-column virtualized',
+    'simple-table':
+      'Modern API, both virtualizations work out of the box, but the Community license is not open-source and commercial use requires payment',
+  };
+
+  var lang = detectLang();
+
+  function detectLang() {
+    // 1. 用户手动切换后记住的选择
+    try {
+      var saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
+    } catch (e) {
+      /* ignore */
+    }
+    // 2. 浏览器语言/地区偏好
+    var prefs = [];
+    if (navigator.languages && navigator.languages.length) {
+      prefs = Array.prototype.slice.call(navigator.languages);
+    } else if (navigator.language) {
+      prefs = [navigator.language];
+    }
+    for (var i = 0; i < prefs.length; i++) {
+      var code = String(prefs[i] || '').toLowerCase();
+      if (code.indexOf('zh') === 0) return 'zh';
+      if (code.indexOf('en') === 0) return 'en';
+    }
+    // 3. 时区兜底（中文地区默认中文，其余默认英文）
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (/^(Asia\/(Shanghai|Chongqing|Harbin|Urumqi|Hong_Kong|Macau|Taipei)|PRC)$/i.test(tz)) {
+        return 'zh';
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    return 'en';
+  }
+
+  function T(key) {
+    var dict = I18N[lang] || I18N.zh;
+    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    return I18N.zh[key] || key;
+  }
+
+  function fmt(template, params) {
+    return template.replace(/\{(\w+)\}/g, function (m, k) {
+      return params[k] !== undefined ? params[k] : m;
+    });
+  }
+
+  function applyStaticText() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = T('pageTitle');
+    var i;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = T(nodes[i].getAttribute('data-i18n'));
+    }
+    nodes = document.querySelectorAll('[data-i18n-html]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].innerHTML = T(nodes[i].getAttribute('data-i18n-html'));
+    }
+    nodes = document.querySelectorAll('[data-i18n-aria-label]');
+    for (i = 0; i < nodes.length; i++) {
+      nodes[i].setAttribute('aria-label', T(nodes[i].getAttribute('data-i18n-aria-label')));
+    }
+  }
+
+  function applyLanguage(nextLang, persist) {
+    if (SUPPORTED_LANGS.indexOf(nextLang) === -1) nextLang = 'zh';
+    lang = nextLang;
+    if (persist) {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch (e) {
+        /* ignore */
+      }
+    }
+    applyStaticText();
+    renderMeta();
+    renderFeatures();
+    renderEase();
+    renderDetail();
+    showRadar(curIdx);
+    updateCharts();
+    var select = document.getElementById('langSelect');
+    if (select) select.value = lang;
+  }
 
   var COLORS = [
     '#5b8ff9', '#5ad8a6', '#f6bd16', '#e86452', '#6dc8ec',
@@ -316,21 +774,35 @@
   function colorOf(i) { return COLORS[i % COLORS.length]; }
 
   // ---------------- 元信息 ----------------
-  document.getElementById('meta').innerHTML =
-    '时间：' + META.time +
-    '　|　环境：headed chromium, viewport 1600x1000, 生产构建' +
-    (META.refreshHz ? '，屏幕刷新率约 ' + META.refreshHz + 'Hz' : '') +
-    '　|　数据：10000 行 × 40 列，滚动会话：rAF 帧后驱动 scrollTop（两阶段：翻页 + 500/300ms 快速拖动，单方向上限 ' +
-    (META.maxScrollPx || 50000) + 'px）';
+  function renderMeta() {
+    document.getElementById('meta').innerHTML =
+      T('metaTime') + META.time +
+      T('metaEnv') +
+      (META.refreshHz ? T('metaRefresh') + META.refreshHz + T('metaHz') : '') +
+      T('metaData') +
+      (META.maxScrollPx || 50000) + T('metaDataEnd') +
+      (META.scrollRounds != null
+        ? '　|　' + fmt(T('metaRounds'), {
+            warmup: META.warmupRounds || 0,
+            rounds: META.scrollRounds,
+            hwarmup: META.hWarmupRounds || 0,
+            hrounds: META.hScrollRounds || 0,
+          })
+        : '') +
+      (META.order && META.order.length
+        ? '　|　' + fmt(T('metaOrder'), { seed: META.seed, order: META.order.join(', ') })
+        : '');
+  }
+  renderMeta();
 
   // ---------------- 雷达图 ----------------
   var DIMS = [
-    { key: 'renderMs', name: '渲染速度', lower: true },
-    { key: 'usability.featureScore', name: '功能丰富度', lower: false },
-    { key: 'smoothFps', name: '平滑FPS', lower: false },
-    { key: 'contentUpdateRate', name: '内容更新频次', lower: false },
-    { key: 'droppedPct', name: '掉帧率', lower: true },
-    { key: 'easeOfUse.score', name: '易用性', lower: false },
+    { key: 'renderMs', label: 'dimRenderMs', lower: true },
+    { key: 'usability.featureScore', label: 'dimFeatureScore', lower: false },
+    { key: 'smoothFps', label: 'dimSmoothFps', lower: false },
+    { key: 'contentUpdateRate', label: 'dimContentUpdateRate', lower: false },
+    { key: 'droppedPct', label: 'dimDroppedPct', lower: true },
+    { key: 'easeOfUse.score', label: 'dimEaseScore', lower: false },
   ];
 
   // 支持 'a.b.c' 形式的嵌套取值（如 easeOfUse.score）
@@ -369,15 +841,22 @@
       // tooltip 展示详细得分与排名，indicator 显示当前表格各维度排名
       formatter: function () {
         var i = curIdx;
-        var lines = ['<b>' + names[i] + (DATA[i].version ? '@' + DATA[i].version : '') + '</b>'];
+        var lines = ['<b>' + names[i] + (DATA[i].version ? '@' + DATA[i].version : '') + (DATA[i].revision ? ' (' + DATA[i].revision + (DATA[i].dirty ? ' dirty' : '') + ')' : '') + '</b>'];
         DIMS.forEach(function (d, di) {
-          lines.push(d.name + '：' + scoreTable[i][di] + ' 分（第 ' + rankTable[i][di] + '/' + DATA.length + ' 名）');
+          lines.push(
+            T(d.label) + T('colon') +
+            fmt(T('radarLine'), {
+              score: scoreTable[i][di],
+              rank: rankTable[i][di],
+              total: DATA.length,
+            }),
+          );
         });
         return lines.join('<br/>');
       },
     },
     radar: {
-      indicator: DIMS.map(function (d, di) { return { name: d.name + '  ' + rankTable[0][di] + '/' + DATA.length, max: 100 }; }),
+      indicator: DIMS.map(function (d, di) { return { name: T(d.label) + '  ' + rankTable[0][di] + '/' + DATA.length, max: 100 }; }),
       center: ['50%', '50%'],
       radius: '60%',
       splitArea: { areaStyle: { opacity: 0.3 } },
@@ -424,7 +903,7 @@
     radarChart.setOption({
       radar: {
         indicator: DIMS.map(function (d, di) {
-          return { name: d.name + '  ' + rankTable[i][di] + '/' + DATA.length, max: 100 };
+          return { name: T(d.label) + '  ' + rankTable[i][di] + '/' + DATA.length, max: 100 };
         }),
       },
       series: [
@@ -438,7 +917,7 @@
       ],
     });
     var title = document.getElementById('radarTitle');
-    title.innerHTML = linkName(i) + (DATA[i].version ? '@' + DATA[i].version : '');
+    title.innerHTML = linkName(i) + (DATA[i].version ? '@' + DATA[i].version : '') + (DATA[i].revision ? ' (' + DATA[i].revision + (DATA[i].dirty ? ' dirty' : '') + ')' : '');
     title.style.color = c;
     chips.forEach(function (chip, j) { chip.classList.toggle('active', j === i); });
     startProgress();
@@ -460,132 +939,154 @@
     progressEl.style.background = colorOf(curIdx);
   }, 50);
   showRadar(0);
+  applyStaticText();
 
   // ---------------- 功能丰富度对比 ----------------
   var FEATURES = [
-    { key: 'fixed', name: '列固定' },
-    { key: 'rowHeight', name: '行高控制' },
-    { key: 'hVirtual', name: '横向虚拟列表' },
-    { key: 'width', name: '宽度控制' },
-    { key: 'filtering', name: '列筛选' },
-    { key: 'sorting', name: '列排序' },
-    { key: 'editing', name: '单元格编辑' },
-    { key: 'export', name: '导出' },
-    { key: 'treeExpand', name: '树形/展开行' },
-    { key: 'cellMerge', name: '合并单元格' },
-    { key: 'headerGroup', name: '表头分组' },
-    { key: 'rangeSelection', name: '区域选择' },
+    { key: 'fixed', label: 'featFixed' },
+    { key: 'rowHeight', label: 'featRowHeight' },
+    { key: 'hVirtual', label: 'featHVirtual' },
+    { key: 'width', label: 'featWidth' },
+    { key: 'filtering', label: 'featFiltering' },
+    { key: 'sorting', label: 'featSorting' },
+    { key: 'editing', label: 'featEditing' },
+    { key: 'export', label: 'featExport' },
+    { key: 'treeExpand', label: 'featTreeExpand' },
+    { key: 'cellMerge', label: 'featCellMerge' },
+    { key: 'headerGroup', label: 'featHeaderGroup' },
+    { key: 'rangeSelection', label: 'featRangeSelection' },
   ];
   function mark(v) {
-    if (v === 1) return '<span class="mark-ok">✓ 支持</span>';
-    if (v === 0.5) return '<span class="mark-part">△ 部分</span>';
-    return '<span class="mark-no">✕ 不支持</span>';
+    if (v === 1) return '<span class="mark-ok mark-icon" title="' + T('supported') + '">✓</span>';
+    if (v === 0.5) return '<span class="mark-part mark-icon" title="' + T('partial') + '">△</span>';
+    return '<span class="mark-no mark-icon" title="' + T('unsupported') + '">✕</span>';
   }
 
-  // 统计卡片：各特性支持/部分/不支持的数量 + 全部支持组件数
-  var statsHtml = FEATURES.map(function (f) {
-    var ok = 0;
-    var part = 0;
-    var no = 0;
-    DATA.forEach(function (d) {
-      var v = Number((d.usability || {})[f.key]);
-      if (v === 1) ok++;
-      else if (v === 0.5) part++;
-      else no++;
-    });
-    return (
-      '<div class="u-stat"><div class="u-name">' + f.name + '</div>' +
-      '<div class="u-num"><span class="mark-ok">✓ ' + ok + '</span>' +
-      '<span class="mark-part">△ ' + part + '</span>' +
-      '<span class="mark-no">✕ ' + no + '</span></div></div>'
-    );
-  }).join('');
-  var fullOk = DATA.filter(function (d) {
-    var u = d.usability || {};
-    return u.fixed === 1 && u.rowHeight === 1 && u.hVirtual === 1 && u.width === 1
-      && u.filtering === 1 && u.sorting === 1 && u.editing === 1 && u.export === 1
-      && u.treeExpand === 1 && u.cellMerge === 1 && u.headerGroup === 1 && u.rangeSelection === 1;
-  }).length;
-  statsHtml +=
-    '<div class="u-stat"><div class="u-name">十二维全部达标</div>' +
-    '<div class="u-num"><span class="u-total">' + fullOk + '/' + DATA.length + '</span></div></div>';
-  document.getElementById('usabilityStats').innerHTML = statsHtml;
+  function renderFeatures() {
+    // 统计卡片：各特性支持/部分/不支持的数量 + 全部支持组件数
+    var statsHtml = FEATURES.map(function (f) {
+      var ok = 0;
+      var part = 0;
+      var no = 0;
+      DATA.forEach(function (d) {
+        var v = Number((d.usability || {})[f.key]);
+        if (v === 1) ok++;
+        else if (v === 0.5) part++;
+        else no++;
+      });
+      return (
+        '<div class="u-stat"><div class="u-name">' + T(f.label) + '</div>' +
+        '<div class="u-num"><span class="mark-ok">✓ ' + ok + '</span>' +
+        '<span class="mark-part">△ ' + part + '</span>' +
+        '<span class="mark-no">✕ ' + no + '</span></div></div>'
+      );
+    }).join('');
+    var fullOk = DATA.filter(function (d) {
+      var u = d.usability || {};
+      return u.fixed === 1 && u.rowHeight === 1 && u.hVirtual === 1 && u.width === 1
+        && u.filtering === 1 && u.sorting === 1 && u.editing === 1 && u.export === 1
+        && u.treeExpand === 1 && u.cellMerge === 1 && u.headerGroup === 1 && u.rangeSelection === 1;
+    }).length;
+    statsHtml +=
+      '<div class="u-stat"><div class="u-name">' + T('featAllOk') + '</div>' +
+      '<div class="u-num"><span class="u-total">' + fullOk + '/' + DATA.length + '</span></div></div>';
+    document.getElementById('usabilityStats').innerHTML = statsHtml;
 
-  // 支持情况表格：按支持度降序排列
-  var uRows = DATA.map(function (d) {
-    var u = d.usability || {};
-    var score = FEATURES.reduce(function (s, f) { return s + (Number(u[f.key]) || 0); }, 0);
-    return { name: d.table, url: d.url || '', u: u, score: score };
-  }).sort(function (a, b) { return b.score - a.score; });
+    // 支持情况表格：按支持度降序排列
+    var uRows = DATA.map(function (d) {
+      var u = d.usability || {};
+      var score = FEATURES.reduce(function (s, f) { return s + (Number(u[f.key]) || 0); }, 0);
+      return { name: d.table, url: d.url || '', u: u, score: score };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var uThead =
+      '<tr><th>' + T('thTable') + '</th>' +
+      FEATURES.map(function (f) { return '<th>' + T(f.label) + '</th>'; }).join('') +
+      '<th>' + T('thSupport') + '</th></tr>';
+    var uTbody = uRows
+      .map(function (r) {
+        return (
+          '<tr><td>' + linkFromUrl(r.name, r.url) + '</td>' +
+          FEATURES.map(function (f) { return '<td>' + mark(r.u[f.key]) + '</td>'; }).join('') +
+          '<td class="u-score">' + r.score + '/12</td></tr>'
+        );
+      })
+      .join('');
+    document.getElementById('usabilityTable').innerHTML = uThead + uTbody;
+  }
   function linkFromUrl(name, url) {
     return url ? '<a href="' + url + '" target="_blank" rel="noopener">' + name + '</a>' : name;
   }
-  var uThead =
-    '<tr><th>表格</th>' +
-    FEATURES.map(function (f) { return '<th>' + f.name + '</th>'; }).join('') +
-    '<th>支持度</th></tr>';
-  var uTbody = uRows
-    .map(function (r) {
-      return (
-        '<tr><td>' + linkFromUrl(r.name, r.url) + '</td>' +
-        FEATURES.map(function (f) { return '<td>' + mark(r.u[f.key]) + '</td>'; }).join('') +
-        '<td class="u-score">' + r.score + '/12</td></tr>'
-      );
-    })
-    .join('');
-  document.getElementById('usabilityTable').innerHTML = uThead + uTbody;
+  renderFeatures();
 
   // ---------------- 易用性主观评分 ----------------
   function easeScore(d) {
     return Number((d.easeOfUse || {}).score) || 0;
   }
-  // 按评分降序排列
-  var easeRows = DATA.map(function (d) {
-    return { name: d.table, url: d.url || '', score: easeScore(d), note: (d.easeOfUse || {}).note || '' };
-  }).sort(function (a, b) { return b.score - a.score; });
-  var avgEase = DATA.reduce(function (s, d) { return s + easeScore(d); }, 0) / DATA.length;
-  var highEase = DATA.filter(function (d) { return easeScore(d) >= 4; }).length;
-  document.getElementById('easeStats').innerHTML =
-    '<div class="u-stat"><div class="u-name">平均分</div>' +
-    '<div class="u-num"><span class="u-total">' + avgEase.toFixed(1) + '/5</span></div></div>' +
-    '<div class="u-stat"><div class="u-name">≥4 分（易上手）</div>' +
-    '<div class="u-num"><span class="mark-ok">' + highEase + '/' + DATA.length + '</span></div></div>';
-  var easeThead = '<tr><th>表格</th><th>评分</th><th>主观理由</th></tr>';
-  var easeTbody = easeRows
-    .map(function (r) {
-      var cls = r.score >= 4 ? 'mark-ok' : r.score >= 3 ? 'mark-part' : 'mark-no';
-      return (
-        '<tr><td>' + linkFromUrl(r.name, r.url) + '</td>' +
-        '<td class="u-score ' + cls + '">' + r.score + '/5</td>' +
-        '<td style="text-align:left;white-space:normal;min-width:280px;color:#666">' + r.note + '</td></tr>'
-      );
-    })
-    .join('');
-  document.getElementById('easeTable').innerHTML = easeThead + easeTbody;
+  function localizedEaseNote(table, note) {
+    if (lang === 'en' && EASE_NOTE_EN[table]) return EASE_NOTE_EN[table];
+    return note;
+  }
+  function renderEase() {
+    // 按评分降序排列
+    var easeRows = DATA.map(function (d) {
+      return {
+        name: d.table,
+        url: d.url || '',
+        score: easeScore(d),
+        note: localizedEaseNote(d.table, (d.easeOfUse || {}).note || ''),
+      };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var avgEase = DATA.reduce(function (s, d) { return s + easeScore(d); }, 0) / DATA.length;
+    var highEase = DATA.filter(function (d) { return easeScore(d) >= 4; }).length;
+    document.getElementById('easeStats').innerHTML =
+      '<div class="u-stat"><div class="u-name">' + T('easeAvg') + '</div>' +
+      '<div class="u-num"><span class="u-total">' + avgEase.toFixed(1) + '/5</span></div></div>' +
+      '<div class="u-stat"><div class="u-name">' + T('easeHigh') + '</div>' +
+      '<div class="u-num"><span class="mark-ok">' + highEase + '/' + DATA.length + '</span></div></div>';
+    var easeThead = '<tr><th>' + T('thTable') + '</th><th>' + T('thRating') + '</th><th>' + T('thReason') + '</th></tr>';
+    var easeTbody = easeRows
+      .map(function (r) {
+        var cls = r.score >= 4 ? 'mark-ok' : r.score >= 3 ? 'mark-part' : 'mark-no';
+        return (
+          '<tr><td>' + linkFromUrl(r.name, r.url) + '</td>' +
+          '<td class="u-score ' + cls + '">' + r.score + '/5</td>' +
+          '<td style="text-align:left;white-space:normal;min-width:280px;color:#666">' + r.note + '</td></tr>'
+        );
+      })
+      .join('');
+    document.getElementById('easeTable').innerHTML = easeThead + easeTbody;
+  }
+  renderEase();
 
   // ---------------- 明细表 ----------------
   var TABLE_COLS = [
-    { key: 'table', name: '表格' },
-    { key: 'renderType', name: '渲染方式' },
-    { key: 'renderMs', name: '渲染耗时(ms)', lower: true },
-    { key: 'firstPaintMs', name: '首次出现(ms)', lower: true },
-    { key: 'renderLongTaskMs', name: '渲染长任务(ms)', lower: true },
-    { key: 'domNodes', name: 'DOM节点数', lower: true },
-    { key: 'scrollMethod', name: '滚动方式' },
-    { key: 'scrolledPx', name: '实际滚动(px)' },
-    { key: 'pxPerSec', name: '滚动速度(px/s)', lower: false },
-    { key: 'contentUpdates', name: '内容更新次数' },
-    { key: 'contentUpdateRate', name: '内容更新率(帧/s)', lower: false },
-    { key: 'smoothFps', name: '平滑FPS(主指标)', lower: false },
-    { key: 'avgFps', name: '浏览器rAF FPS(诊断)', lower: false },
-    { key: 'lowFps1pct', name: '1%low FPS', lower: false },
-    { key: 'p99FrameMs', name: 'p99帧(ms)', lower: true },
-    { key: 'worstFrameMs', name: '最差帧(ms)', lower: true },
-    { key: 'droppedPct', name: '掉帧率(%)', lower: true },
-    { key: 'scrollLongTaskMs', name: '滚动长任务(ms)', lower: true },
-    { key: 'heapDeltaMB', name: '堆增量(MB)' },
+    { key: 'table', label: 'thTable' },
+    { key: 'renderType', label: 'colRenderType' },
+    { key: 'version', label: 'colVersion' },
+    { key: 'revision', label: 'colRevision' },
+    { key: 'renderMs', label: 'colRenderMs', lower: true },
+    { key: 'firstPaintMs', label: 'colFirstPaintMs', lower: true },
+    { key: 'renderLongTaskMs', label: 'colRenderLongTaskMs', lower: true },
+    { key: 'domNodes', label: 'colDomNodes', lower: true },
+    { key: 'scrollMethod', label: 'colScrollMethod' },
+    { key: 'scrolledPx', label: 'colScrolledPx' },
+    { key: 'pxPerSec', label: 'colPxPerSec', lower: false },
+    { key: 'contentUpdates', label: 'colContentUpdates' },
+    { key: 'contentUpdateRate', label: 'colContentUpdateRate', lower: false },
+    { key: 'smoothFps', label: 'colSmoothFps', lower: false },
+    { key: 'avgFps', label: 'colAvgFps', lower: false },
+    { key: 'lowFps1pct', label: 'colLowFps1pct', lower: false },
+    { key: 'p99FrameMs', label: 'colP99FrameMs', lower: true },
+    { key: 'worstFrameMs', label: 'colWorstFrameMs', lower: true },
+    { key: 'droppedPct', label: 'colDroppedPct', lower: true },
+    { key: 'scrollLongTaskMs', label: 'colScrollLongTaskMs', lower: true },
+    { key: 'hScrollMethod', label: 'colHScrollMethod' },
+    { key: 'hPxPerSec', label: 'colHPxPerSec', lower: false },
+    { key: 'hContentUpdateRate', label: 'colHContentUpdateRate', lower: false },
+    { key: 'hSmoothFps', label: 'colHSmoothFps', lower: false },
+    { key: 'hDroppedPct', label: 'colHDroppedPct', lower: true },
+    { key: 'heapDeltaMB', label: 'colHeapDeltaMB' },
   ];
-  var tableEl = document.getElementById('dataTable');
   // 每列最优/最差值（需在生成行之前计算），相同数值全部标记
   var bestVal = {};
   var worstVal = {};
@@ -595,71 +1096,71 @@
     bestVal[c.key] = c.lower ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
     worstVal[c.key] = c.lower ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
   });
-  var thead = '<tr>' + TABLE_COLS.map(function (c) { return '<th>' + c.name + '</th>'; }).join('') + '</tr>';
-  var tbody = DATA.map(function (row, i) {
-    return '<tr>' + TABLE_COLS.map(function (c) {
-      if (c.key === 'table') {
-        return '<td>' + linkName(i) + '</td>';
-      }
-      var v = Number(row[c.key]) || 0;
-      var cls = '';
-      if (typeof c.lower === 'boolean' && v === bestVal[c.key]) cls = 'best';
-      if (typeof c.lower === 'boolean' && v === worstVal[c.key]) cls = 'worst';
-      return '<td class="' + cls + '">' + row[c.key] + '</td>';
-    }).join('') + '</tr>';
-  }).join('');
-  tableEl.innerHTML = thead + tbody;
+  function renderDetail() {
+    var tableEl = document.getElementById('dataTable');
+    var thead = '<tr>' + TABLE_COLS.map(function (c) { return '<th>' + T(c.label) + '</th>'; }).join('') + '</tr>';
+    var tbody = DATA.map(function (row, i) {
+      return '<tr>' + TABLE_COLS.map(function (c) {
+        if (c.key === 'table') {
+          return '<td>' + linkName(i) + '</td>';
+        }
+        if (c.key === 'version') {
+          return '<td>' + (row.version || '-') + (row.source === 'local' ? ' (local)' : '') + '</td>';
+        }
+        if (c.key === 'revision') {
+          return '<td>' + (row.revision ? row.revision + (row.dirty ? ' (dirty)' : '') : '-') + '</td>';
+        }
+        var v = Number(row[c.key]) || 0;
+        var cls = '';
+        if (typeof c.lower === 'boolean' && v === bestVal[c.key]) cls = 'best';
+        if (typeof c.lower === 'boolean' && v === worstVal[c.key]) cls = 'worst';
+        return '<td class="' + cls + '">' + row[c.key] + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    tableEl.innerHTML = thead + tbody;
+  }
+  renderDetail();
 
   // ---------------- 各维度柱状图 ----------------
   var CHARTS = [
-    { key: 'renderMs', name: '渲染耗时', unit: 'ms', lower: true },
-    { key: 'firstPaintMs', name: '首次出现', unit: 'ms', lower: true },
-    { key: 'domNodes', name: 'DOM节点数', unit: '个', lower: true },
-    { key: 'renderLongTaskMs', name: '渲染长任务阻塞', unit: 'ms', lower: true },
-    { key: 'pxPerSec', name: '滚动速度', unit: 'px/s', lower: false },
-    { key: 'contentUpdateRate', name: '内容更新率', unit: '帧/s', lower: false },
-    { key: 'smoothFps', name: '平滑 FPS（主指标）', unit: 'fps', lower: false },
-    { key: 'avgFps', name: '浏览器平均 FPS（主线程诊断）', unit: 'fps', lower: false },
-    { key: 'lowFps1pct', name: '1% low FPS', unit: 'fps', lower: false },
-    { key: 'p99FrameMs', name: 'p99 帧耗时', unit: 'ms', lower: true },
-    { key: 'worstFrameMs', name: '最差帧耗时', unit: 'ms', lower: true },
-    { key: 'droppedPct', name: '掉帧率', unit: '%', lower: true },
-    { key: 'scrollLongTaskMs', name: '滚动长任务阻塞', unit: 'ms', lower: true },
-    { key: 'heapDeltaMB', name: '堆内存增量', unit: 'MB' },
+    { key: 'renderMs', label: 'chartRenderMs', unit: 'ms', lower: true },
+    { key: 'firstPaintMs', label: 'chartFirstPaintMs', unit: 'ms', lower: true },
+    { key: 'domNodes', label: 'chartDomNodes', unitKey: 'unitCount', lower: true },
+    { key: 'renderLongTaskMs', label: 'chartRenderLongTaskMs', unit: 'ms', lower: true },
+    { key: 'pxPerSec', label: 'chartPxPerSec', unit: 'px/s', lower: false },
+    { key: 'contentUpdateRate', label: 'chartContentUpdateRate', unitKey: 'unitFramesPerSec', lower: false },
+    { key: 'smoothFps', label: 'chartSmoothFps', unit: 'fps', lower: false },
+    { key: 'avgFps', label: 'chartAvgFps', unit: 'fps', lower: false },
+    { key: 'lowFps1pct', label: 'chartLowFps1pct', unit: 'fps', lower: false },
+    { key: 'p99FrameMs', label: 'chartP99FrameMs', unit: 'ms', lower: true },
+    { key: 'worstFrameMs', label: 'chartWorstFrameMs', unit: 'ms', lower: true },
+    { key: 'droppedPct', label: 'chartDroppedPct', unit: '%', lower: true },
+    { key: 'scrollLongTaskMs', label: 'chartScrollLongTaskMs', unit: 'ms', lower: true },
+    { key: 'hSmoothFps', label: 'chartHSmoothFps', unit: 'fps', lower: false },
+    { key: 'hDroppedPct', label: 'chartHDroppedPct', unit: '%', lower: true },
+    { key: 'heapDeltaMB', label: 'chartHeapDeltaMB', unit: 'MB' },
   ];
   var gridEl = document.getElementById('chartGrid');
-  CHARTS.forEach(function (cfg) {
-    var box = document.createElement('div');
-    box.className = 'card';
-    var inner = document.createElement('div');
-    inner.className = 'chart-box';
-    box.appendChild(inner);
-    gridEl.appendChild(box);
+  var chartEntries = [];
 
-    var allVals = DATA.map(function (d) { return Number(d[cfg.key]) || 0; });
-    var best = cfg.lower === true ? Math.min.apply(null, allVals)
-      : cfg.lower === false ? Math.max.apply(null, allVals) : null;
+  function chartUnit(cfg) {
+    return cfg.unitKey ? T(cfg.unitKey) : cfg.unit;
+  }
 
-    // 按优劣排序：最好的排最上面；无方向指标保持原始顺序
-    var rows = DATA.map(function (d, i) {
-      return { name: d.table, val: Number(d[cfg.key]) || 0, ci: i };
-    });
-    if (cfg.lower === true) rows.sort(function (a, b) { return a.val - b.val; });
-    else if (cfg.lower === false) rows.sort(function (a, b) { return b.val - a.val; });
-
-    var chart = echarts.init(inner);
-    chart.setOption({
+  function chartOption(cfg, rows, best) {
+    var unit = chartUnit(cfg);
+    return {
       title: {
-        text: cfg.name + (cfg.lower === true ? '（越低越好）' : cfg.lower === false ? '（越高越好）' : ''),
+        text: T(cfg.label) + (cfg.lower === true ? T('lowerBetter') : cfg.lower === false ? T('higherBetter') : ''),
         textStyle: { fontSize: 14 },
       },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
-        valueFormatter: function (v) { return v + ' ' + cfg.unit; },
+        valueFormatter: function (v) { return v + ' ' + unit; },
       },
       grid: { left: 118, right: 56, bottom: 34, top: 44 },
-      xAxis: { type: 'value', name: cfg.unit },
+      xAxis: { type: 'value', name: unit },
       yAxis: {
         type: 'category',
         data: rows.map(function (r) { return r.name; }),
@@ -690,9 +1191,43 @@
           barMaxWidth: 22,
         },
       ],
+    };
+  }
+
+  function buildCharts() {
+    CHARTS.forEach(function (cfg) {
+      var box = document.createElement('div');
+      box.className = 'card';
+      var inner = document.createElement('div');
+      inner.className = 'chart-box';
+      box.appendChild(inner);
+      gridEl.appendChild(box);
+
+      var allVals = DATA.map(function (d) { return Number(d[cfg.key]) || 0; });
+      var best = cfg.lower === true ? Math.min.apply(null, allVals)
+        : cfg.lower === false ? Math.max.apply(null, allVals) : null;
+
+      // 按优劣排序：最好的排最上面；无方向指标保持原始顺序
+      var rows = DATA.map(function (d, i) {
+        return { name: d.table, val: Number(d[cfg.key]) || 0, ci: i };
+      });
+      if (cfg.lower === true) rows.sort(function (a, b) { return a.val - b.val; });
+      else if (cfg.lower === false) rows.sort(function (a, b) { return b.val - a.val; });
+
+      var chart = echarts.init(inner);
+      chart.setOption(chartOption(cfg, rows, best));
+      window.addEventListener('resize', function () { chart.resize(); });
+      chartEntries.push({ cfg: cfg, rows: rows, best: best, chart: chart });
     });
-    window.addEventListener('resize', function () { chart.resize(); });
-  });
+  }
+
+  function updateCharts() {
+    chartEntries.forEach(function (entry) {
+      entry.chart.setOption(chartOption(entry.cfg, entry.rows, entry.best));
+    });
+  }
+
+  buildCharts();
   window.addEventListener('resize', function () { radarChart.resize(); });
 
   // ---------------- 右侧导航：滚动高亮 + 平滑跳转 ----------------
@@ -750,6 +1285,13 @@
   });
   // 启动自动收起计时器
   collapseTimer = setTimeout(collapseNav, COLLAPSE_DELAY);
+
+  // ---------------- 语言切换 ----------------
+  var langSelect = document.getElementById('langSelect');
+  langSelect.value = lang;
+  langSelect.addEventListener('change', function () {
+    applyLanguage(langSelect.value, true);
+  });
 </script>
 </body>
 </html>

@@ -4,8 +4,8 @@ Vue 各表格组件库渲染与虚拟滚动性能对比基准测试。
 
 被测表格：
 
-* stk-table-vue（npm 正式包，未开启 flash）
-* stk-table-vue-flash（本地 `../stk-table-vue` 的 `perf/dom-renderer` 分支产物，开启 `flash` 渲染加速）
+* stk-table-vue（npm 正式包 `1.4.0-beta.3`，未开启 flash）
+* stk-table-vue-flash（本地 `../stk-table-vue` 的 `master` 分支产物，与 npm 包同一 `1.4.0-beta.3` 基线，开启 `flash` 渲染加速）
 * stk-table-vue-vapor（本地 `../stk-table-vue-vapor` 的 `vapor` 分支产物，Vue 3.6 Vapor 模式编译）
 * element-plus
 * ant-design-vue
@@ -48,9 +48,11 @@ npm run dev
 npm run perf
 ```
 
-流程：rspack 生产构建 → Playwright(headed chromium) 逐表格测量渲染耗时与滚动流畅度（rAF 帧后驱动 scrollTop，避免覆盖组件库自身的 rAF 滚动同步；DOM 内容更新通过 MutationObserver 统计，canvas 表格通过绘制调用计数统计重绘帧；核心指标为平滑 FPS / 内容更新率 / 掉帧率）→ 生成 `perf/perf-results.json` 与 `perf/perf-report.html`（echarts 可视化报告）。
+流程：rspack 生产构建 → Playwright(headed chromium) **每张表独立启动浏览器、随机顺序测量**（默认 1 轮预热 + 5 轮正式取中位数）→ 渲染耗时与滚动流畅度测量（纵向：rAF 帧后驱动 scrollTop；横向：独立查找横向滚动容器驱动 scrollLeft，canvas 表格用 deltaX wheel；DOM 内容更新通过 MutationObserver 统计，canvas 表格通过绘制调用计数统计重绘帧；结果同时记录本地依赖的 git commit 与 dirty 状态）→ 生成 `perf/perf-results.json` 与 `perf/perf-report.html`（echarts 可视化报告）。
 
-调试选项：`npm run perf -- --only=revogrid,stk-table-vue` 仅测指定表格，`--out=/tmp/perf-out` 指定输出目录，`--no-serve` 写完报告后不启动本地报告服务。
+核心指标：纵向平滑 FPS = min(浏览器 rAF FPS, 内容更新率)；横向平滑 FPS 在无内容更新（整行渲染）时取浏览器 rAF FPS，有内容更新时取二者较小值；诊断指标包括滚动速度 / 1% low FPS / 掉帧率 / 长任务。
+
+调试选项：`npm run perf -- --only=revogrid,stk-table-vue` 仅测指定表格，`--out=/tmp/perf-out` 指定输出目录，`--no-serve` 写完报告后不启动本地报告服务；`--rounds=5` / `--warmup=1` / `--h-rounds=3` / `--h-warmup=1` 调整轮数，`--seed=123` 固定测试顺序，`--no-hscroll` 跳过横向滚动测试。
 
 ## 在线报告
 

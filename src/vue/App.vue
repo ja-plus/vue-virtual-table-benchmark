@@ -1,9 +1,20 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
+import flashPkg from 'stk-table-vue-flash/package.json';
+import vaporPkg from 'stk-table-vue-vapor/package.json';
 
-const depVersion = name =>
-  String(pkg.dependencies?.[name] ?? '').replace(/^[^\d]*/, '');
+// 本地 file: 依赖在 package.json 中没有版本号，改为读取实际安装包的版本
+const localVersions = {
+  'stk-table-vue-flash': flashPkg.version,
+  'stk-table-vue-vapor': vaporPkg.version,
+};
+
+const depVersion = name => {
+  const spec = String(pkg.dependencies?.[name] ?? '');
+  if (spec.startsWith('file:')) return localVersions[name] ?? '';
+  return spec.replace(/^[^\d]*/, '');
+};
 
 // 每个表格一个 tab，通过 defineAsyncComponent 动态导入，切换时才加载对应 chunk
 const tabs = [
@@ -115,6 +126,8 @@ const tabs = [
 
 function getInitialTab() {
   const hashKey = location.hash.slice(1);
+  // perf 脚本使用 #blank 进入空白页，避免 fresh page 首次渲染已挂载无法准确测量点击耗时
+  if (hashKey === 'blank') return null;
   if (!hashKey) return tabs[0];
   const found = tabs.find(t => t.key === hashKey);
   return found || tabs[0];
@@ -154,6 +167,7 @@ onMounted(() => {
     </div>
 
     <component
+      v-if="activeTab"
       :is="activeTab.comp"
       :key="'panel-' + activeTab.key"
       class="tab-panel"
