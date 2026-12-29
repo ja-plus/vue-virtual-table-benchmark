@@ -1,9 +1,20 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
+import flashPkg from 'stk-table-vue-flash/package.json';
+import vaporPkg from 'stk-table-vue-vapor/package.json';
 
-const depVersion = name =>
-  String(pkg.dependencies?.[name] ?? '').replace(/^[^\d]*/, '');
+// 本地 file: 依赖在 package.json 中没有版本号，改为读取实际安装包的版本
+const localVersions = {
+  'stk-table-vue-flash': flashPkg.version,
+  'stk-table-vue-vapor': vaporPkg.version,
+};
+
+const depVersion = name => {
+  const spec = String(pkg.dependencies?.[name] ?? '');
+  if (spec.startsWith('file:')) return localVersions[name] ?? '';
+  return spec.replace(/^[^\d]*/, '');
+};
 
 // 每个表格一个 tab，通过 defineAsyncComponent 动态导入，切换时才加载对应 chunk
 const tabs = [
@@ -12,6 +23,18 @@ const tabs = [
     label: 'stk-table-vue',
     pkg: 'stk-table-vue',
     comp: defineAsyncComponent(() => import('./StkTable.vue')),
+  },
+  {
+    key: 'stk-table-flash',
+    label: 'stk-table-vue-flash',
+    pkg: 'stk-table-vue-flash',
+    comp: defineAsyncComponent(() => import('./StkTableFlash.vue')),
+  },
+  {
+    key: 'stk-table-vapor',
+    label: 'stk-table-vue-vapor',
+    pkg: 'stk-table-vue-vapor',
+    comp: defineAsyncComponent(() => import('./StkTableVapor.vue')),
   },
   {
     key: 'vxe-table',
