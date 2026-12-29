@@ -1147,6 +1147,10 @@ async function main() {
 
   server.close();
 
+  // 报告展示顺序固定为 Tab 顺序（stk-table-vue / flash / vapor 置顶），
+  // 随机顺序只用于测量阶段（记录在 META.order），避免报告里表格顺序每次跑分都变化。
+  results.sort((a, b) => validLabels.indexOf(a.table) - validLabels.indexOf(b.table));
+
   // ---------------- 输出报告 ----------------
   console.log('\n[4/4] 测试结果汇总：\n');
   console.table(
