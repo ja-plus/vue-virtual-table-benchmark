@@ -54,8 +54,8 @@ importers:
         specifier: 4.3.4
         version: 4.3.4
       stk-table-vue:
-        specifier: 1.3.2
-        version: 1.3.2
+        specifier: 1.4.0-beta.3
+        version: 1.4.0-beta.3
       stk-table-vue-flash:
         specifier: file:../stk-table-vue
         version: stk-table-vue@file:../stk-table-vue
@@ -1933,8 +1933,8 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
-  stk-table-vue@1.3.2:
-    resolution: {integrity: sha512-xjTHvlIz1s6pmWGgMfAdpVSHb71+c43XZj5Azq6FY0BZK7RawA2A2znxLJIbygkevTNS6bqx3A09am0flLxW0Q==}
+  stk-table-vue@1.4.0-beta.3:
+    resolution: {integrity: sha512-v+iLuzafjgSPO5hxCfJooY+KkublZ5isKayrrySNqdnMlnzAuaNsEwr6AIeQNXY5xoIaAmq0TK1/4neDSuoPGg==}
 
   stk-table-vue@file:../stk-table-vue:
     resolution: {directory: ../stk-table-vue, type: directory}
@@ -4162,7 +4162,7 @@ snapshots:
 
   source-map@0.6.1: {}
 
-  stk-table-vue@1.3.2: {}
+  stk-table-vue@1.4.0-beta.3: {}
 
   stk-table-vue@file:../stk-table-vue: {}
 
