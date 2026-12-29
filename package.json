@@ -28,8 +28,6 @@
     "primevue": "5.0.6",
     "simple-table-core": "4.3.4",
     "stk-table-vue": "1.4.0-beta.3",
-    "stk-table-vue-flash": "file:../stk-table-vue",
-    "stk-table-vue-vapor": "file:../stk-table-vue-vapor",
     "tdesign-vue-next": "1.21.1",
     "virtua": "0.56.0",
     "vue": "3.6.0-rc.20",

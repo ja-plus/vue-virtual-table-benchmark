@@ -56,12 +56,6 @@ importers:
       stk-table-vue:
         specifier: 1.4.0-beta.3
         version: 1.4.0-beta.3
-      stk-table-vue-flash:
-        specifier: file:../stk-table-vue
-        version: stk-table-vue@file:../stk-table-vue
-      stk-table-vue-vapor:
-        specifier: file:../stk-table-vue-vapor
-        version: stk-table-vue@file:../stk-table-vue-vapor
       tdesign-vue-next:
         specifier: 1.21.1
         version: 1.21.1(vue@3.6.0-rc.20(typescript@5.9.2))
@@ -1935,12 +1929,6 @@ packages:
 
   stk-table-vue@1.4.0-beta.3:
     resolution: {integrity: sha512-v+iLuzafjgSPO5hxCfJooY+KkublZ5isKayrrySNqdnMlnzAuaNsEwr6AIeQNXY5xoIaAmq0TK1/4neDSuoPGg==}
-
-  stk-table-vue@file:../stk-table-vue:
-    resolution: {directory: ../stk-table-vue, type: directory}
-
-  stk-table-vue@file:../stk-table-vue-vapor:
-    resolution: {directory: ../stk-table-vue-vapor, type: directory}
 
   stream-source@0.3.5:
     resolution: {integrity: sha512-ZuEDP9sgjiAwUVoDModftG0JtYiLUV8K4ljYD1VyUMRWtbVf92474o4kuuul43iZ8t/hRuiDAx1dIJSvirrK/g==}
@@ -4163,10 +4151,6 @@ snapshots:
   source-map@0.6.1: {}
 
   stk-table-vue@1.4.0-beta.3: {}
-
-  stk-table-vue@file:../stk-table-vue: {}
-
-  stk-table-vue@file:../stk-table-vue-vapor: {}
 
   stream-source@0.3.5: {}
 
