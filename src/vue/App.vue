@@ -152,9 +152,28 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="scenario-tabs">
-      <a :class="{ active: SCENARIO === 'plain' }" :href="scenarioHref('plain')">纯文本场景（非自定义单元格）</a>
-      <a :class="{ active: SCENARIO === 'custom-cell' }" :href="scenarioHref('custom-cell')">全部列自定义单元格场景</a>
+    <div class="scenario-bar">
+      <span class="scenario-label">测试场景</span>
+      <div class="scenario-tabs" role="tablist" aria-label="测试场景">
+        <a
+          role="tab"
+          :aria-selected="SCENARIO === 'plain'"
+          :class="{ active: SCENARIO === 'plain' }"
+          :href="scenarioHref('plain')"
+        >
+          纯文本场景
+          <span class="scenario-sub">非自定义单元格</span>
+        </a>
+        <a
+          role="tab"
+          :aria-selected="SCENARIO === 'custom-cell'"
+          :class="{ active: SCENARIO === 'custom-cell' }"
+          :href="scenarioHref('custom-cell')"
+        >
+          全部列自定义单元格
+          <span class="scenario-sub">customCell</span>
+        </a>
+      </div>
     </div>
     <div class="tab-bar">
       <button
@@ -211,5 +230,67 @@ onMounted(() => {
   font-weight: normal;
   color: #999;
 }
-.scenario-badge { margin: 0 0 8px; font-size: 13px; color: #666; }
+.scenario-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+
+.scenario-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4e5969;
+  white-space: nowrap;
+}
+
+.scenario-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #f0f2f5;
+  border: 1px solid #e5e6eb;
+}
+
+.scenario-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  color: #4e5969;
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scenario-tabs a:hover {
+  color: #1677ff;
+}
+
+.scenario-tabs a.active {
+  color: #1677ff;
+  background: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.scenario-sub {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e5e6eb;
+  color: #86909c;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.scenario-tabs a.active .scenario-sub {
+  background: #e8f3ff;
+  color: #1677ff;
+}
 </style>
