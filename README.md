@@ -8,7 +8,7 @@ Vue 各表格组件库渲染与虚拟滚动性能对比基准测试。
 * stk-table-vue-flash（本地 `../stk-table-vue` 的 `master` 分支产物，与 npm 包同一 `1.4.0-beta.3` 基线，开启 `flash` 渲染加速）
 * stk-table-vue-vapor（本地 `../stk-table-vue-vapor` 的 `vapor` 分支产物，Vue 3.6 Vapor 模式编译）
 * element-plus
-* ant-design-vue
+* surely-vue(ant-design)
 * vxe-table
 * @arco-design/web-vue
 * naive-ui
