@@ -56,12 +56,9 @@ importers:
       stk-table-vue:
         specifier: 1.4.0-beta.3
         version: 1.4.0-beta.3
-      stk-table-vue-flash:
-        specifier: file:../stk-table-vue
-        version: stk-table-vue@file:../stk-table-vue
       stk-table-vue-vapor:
-        specifier: file:../stk-table-vue-vapor
-        version: stk-table-vue@file:../stk-table-vue-vapor
+        specifier: github:ja-plus/stk-table-vue#vapor
+        version: stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7
       tdesign-vue-next:
         specifier: 1.21.1
         version: 1.21.1(vue@3.6.0-rc.20(typescript@5.9.2))
@@ -1936,11 +1933,9 @@ packages:
   stk-table-vue@1.4.0-beta.3:
     resolution: {integrity: sha512-v+iLuzafjgSPO5hxCfJooY+KkublZ5isKayrrySNqdnMlnzAuaNsEwr6AIeQNXY5xoIaAmq0TK1/4neDSuoPGg==}
 
-  stk-table-vue@file:../stk-table-vue:
-    resolution: {directory: ../stk-table-vue, type: directory}
-
-  stk-table-vue@file:../stk-table-vue-vapor:
-    resolution: {directory: ../stk-table-vue-vapor, type: directory}
+  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7:
+    resolution: {gitHosted: true, integrity: sha512-Q0Hl+x50kXUoMD50qCJoF4194XuYV0ca2nFLVetuY4+yP7ryh7eQ7Q7SeEvlUd4HmQMWIyd/B8gphrciyiEB6w==, tarball: https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7}
+    version: 1.4.0-beta.3
 
   stream-source@0.3.5:
     resolution: {integrity: sha512-ZuEDP9sgjiAwUVoDModftG0JtYiLUV8K4ljYD1VyUMRWtbVf92474o4kuuul43iZ8t/hRuiDAx1dIJSvirrK/g==}
@@ -4164,9 +4159,7 @@ snapshots:
 
   stk-table-vue@1.4.0-beta.3: {}
 
-  stk-table-vue@file:../stk-table-vue: {}
-
-  stk-table-vue@file:../stk-table-vue-vapor: {}
+  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7: {}
 
   stream-source@0.3.5: {}
 

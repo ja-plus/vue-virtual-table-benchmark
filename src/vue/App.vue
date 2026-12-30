@@ -1,18 +1,11 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
-import flashPkg from 'stk-table-vue-flash/package.json';
-import vaporPkg from 'stk-table-vue-vapor/package.json';
-
-// 本地 file: 依赖在 package.json 中没有版本号，改为读取实际安装包的版本
-const localVersions = {
-  'stk-table-vue-flash': flashPkg.version,
-  'stk-table-vue-vapor': vaporPkg.version,
-};
 
 const depVersion = name => {
   const spec = String(pkg.dependencies?.[name] ?? '');
-  if (spec.startsWith('file:')) return localVersions[name] ?? '';
+  // 分支 / 本地依赖不写版本号（如 vapor 使用 GitHub vapor 分支）
+  if (!/^[\d^~<>=*]/.test(spec)) return '';
   return spec.replace(/^[^\d]*/, '');
 };
 
@@ -27,7 +20,7 @@ const tabs = [
   {
     key: 'stk-table-flash',
     label: 'stk-table-vue-flash',
-    pkg: 'stk-table-vue-flash',
+    pkg: 'stk-table-vue',
     comp: defineAsyncComponent(() => import('./StkTableFlash.vue')),
   },
   {

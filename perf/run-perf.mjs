@@ -71,7 +71,7 @@ const NO_SERVE = CLI_ARGS.includes('--no-serve');
 // 表格 label → npm 包名（用于读取实际安装版本，显示在报告标题中）
 const PACKAGE_OF = {
   'stk-table-vue': 'stk-table-vue',
-  'stk-table-vue-flash': 'stk-table-vue-flash',
+  'stk-table-vue-flash': 'stk-table-vue',
   'stk-table-vue-vapor': 'stk-table-vue-vapor',
   'vxe-table': 'vxe-table',
   'naive-ui': 'naive-ui',
@@ -256,6 +256,10 @@ async function packageInfoOf(label) {
     );
   }
   const spec = String(rootPkgCache.dependencies?.[pkg] ?? '');
+  // GitHub / git 分支依赖不写版本号
+  if (/^(github:|git\+|git:\/\/|https?:\/\/)/.test(spec)) {
+    return { version: '', revision: '', source: 'git', dirty: false };
+  }
   const local = spec.startsWith('file:') || spec.startsWith('link:');
   let version = '';
   let revision = '';

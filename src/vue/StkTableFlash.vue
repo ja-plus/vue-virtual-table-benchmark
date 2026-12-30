@@ -17,9 +17,9 @@
 </template>
 
 <script setup>
-import { StkTable, registerFeature, useFlash } from 'stk-table-vue-flash';
+import { StkTable, registerFeature, useFlash } from 'stk-table-vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
-import 'stk-table-vue-flash/lib/style.css';
+import 'stk-table-vue/lib/style.css';
 
 registerFeature(useFlash);
 </script>
