@@ -1,6 +1,6 @@
 import { CustomCell } from './CustomCell.js';
 
-const customCell = CustomCell;
+const customCell = void 0; // props => props.cellValue;
 
 export const tableColumns = [
   {
@@ -104,4 +104,28 @@ export const tableData = new Array(10000).fill(0).map((it, i) => {
   return row;
 });
 
-export const customTableColumns = tableColumns.map(col => ({ ...col, customCell: CustomCell }));
+const customKindMap = {
+  name: 'user',
+  age: 'score',
+  gender: 'gender',
+  email: 'link',
+  address: 'icon',
+  address1: 'icon',
+  address2: 'icon',
+  address3: 'icon',
+  R: 'color',
+  Operate: 'actions',
+};
+const otherKinds = ['tag', 'color', 'icon', 'link', 'text', 'score'];
+for (const col of tableColumns) {
+  if (col.dataIndex.startsWith('other')) {
+    col.customKind = otherKinds[Number(col.dataIndex.slice(5)) % otherKinds.length];
+  } else {
+    col.customKind = customKindMap[col.dataIndex] || 'text';
+  }
+}
+
+export const customTableColumns = tableColumns.map(col => ({
+  ...col,
+  customCell: CustomCell,
+}));

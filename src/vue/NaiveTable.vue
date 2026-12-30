@@ -22,9 +22,10 @@
 
 <script setup>
 import { NDataTable } from 'naive-ui/es/data-table/index.mjs';
-import { computed, h } from 'vue';
+import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
 
 const columns = computed(() =>
   tableColumns.map(it => ({
@@ -34,7 +35,7 @@ const columns = computed(() =>
     fixed: it.fixed,
     align: it.align,
     titleAlign: it.headerAlign,
-    ...(isCustomCellScenario ? { render: row => h('span', { class: 'bench-custom-cell' }, row[it.dataIndex] ?? '') } : {}),
+    ...(isCustomCellScenario ? { render: row => renderCustomCellVNode(it, row[it.dataIndex], row) } : {}),
   })),
 );
 const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);

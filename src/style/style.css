@@ -3,3 +3,112 @@ body{
 :fullscreen{
   background-color: yellow;
 }
+/* customCell 业务场景样式 */
+.bench-custom-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  height: 22px;
+  font-size: 12px;
+  line-height: 20px;
+  vertical-align: middle;
+}
+.bench-custom-cell .cc-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.cc-user { gap: 6px; }
+.cc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  flex: 0 0 18px;
+}
+.cc-avatar-0 { background: #165dff; }
+.cc-avatar-1 { background: #00b42a; }
+.cc-avatar-2 { background: #ff7d00; }
+.cc-avatar-3 { background: #722ed1; }
+.cc-avatar-4 { background: #eb2f96; }
+.cc-name { color: #1d2129; font-weight: 500; }
+.cc-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cc-tag-green { color: #009a29; background: #e8ffea; }
+.cc-tag-orange { color: #d25f00; background: #fff7e8; }
+.cc-tag-red { color: #cb2634; background: #ffece8; }
+.cc-tag-blue { color: #165dff; background: #e8f3ff; }
+.cc-tag-pink { color: #c41d7f; background: #ffe8f1; }
+.cc-color-green { color: #009a29; font-weight: 500; }
+.cc-color-red { color: #cb2634; font-weight: 500; }
+.cc-color-text { font-weight: 400; }
+.cc-score { gap: 6px; }
+.cc-score-bar {
+  display: inline-block;
+  width: 42px;
+  height: 5px;
+  border-radius: 3px;
+  background: #f0f1f5;
+  overflow: hidden;
+  flex: 0 0 42px;
+}
+.cc-score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #165dff, #69a7ff);
+}
+.cc-score-val { color: #4e5969; font-variant-numeric: tabular-nums; }
+.cc-icon-text { gap: 4px; color: #4e5969; }
+.cc-icon { display: inline-flex; color: #86909c; flex: 0 0 auto; }
+.cc-svg { display: block; flex: 0 0 auto; }
+.cc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  color: #165dff;
+  text-decoration: none;
+}
+.cc-link:hover { text-decoration: underline; }
+.cc-actions { gap: 2px; }
+.cc-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 11px;
+  line-height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cc-action-edit { color: #165dff; }
+.cc-action-edit:hover { background: #e8f3ff; }
+.cc-action-del { color: #cb2634; }
+.cc-action-del:hover { background: #ffece8; }
+.cc-tag.cc-tag-green { color: #009a29; background: #e8ffea; }
+.cc-tag.cc-tag-orange { color: #d25f00; background: #fff7e8; }
+.cc-tag.cc-tag-red { color: #cb2634; background: #ffece8; }
+.cc-tag.cc-tag-blue { color: #165dff; background: #e8f3ff; }
+.cc-tag.cc-tag-pink { color: #c41d7f; background: #ffe8f1; }

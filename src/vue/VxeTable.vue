@@ -18,7 +18,7 @@
         :fixed="column.fixed"
       >
         <template v-if="isCustomCellScenario" #default="{ row }">
-          <span class="bench-custom-cell">{{ row[column.dataIndex] ?? '' }}</span>
+          <CustomCell :col="column" :row="row" :cell-value="row[column.dataIndex]" />
         </template>
       </VxeColumn>
     </VxeTable>
@@ -28,6 +28,7 @@
 <script setup>
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { CustomCell } from '../stk-table/CustomCell.js';
 import { VxeTable, VxeColumn } from 'vxe-table';
 import 'vxe-table/lib/style.css';
 </script>

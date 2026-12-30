@@ -18,9 +18,9 @@
 <script setup>
 import { CanvasVirtualList } from 'canvas-vue-table';
 import '../../node_modules/canvas-vue-table/dist/style.css';
-import { h } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
 
 // canvas-vue-table 列定义：field=数据字段, title=表头, width=列宽, fixed=固定位置
 const columns = tableColumns.map(it => ({
@@ -30,7 +30,7 @@ const columns = tableColumns.map(it => ({
   fixed: it.fixed,
   align: it.align,
   ...(isCustomCellScenario
-    ? { type: 'html', render: ({ value }) => h('span', { class: 'bench-custom-cell' }, value ?? '') }
+    ? { type: 'html', render: ({ value, item, row, index }) => renderCustomCellVNode(it, value, row ?? item, index) }
     : {}),
 }));
 </script>

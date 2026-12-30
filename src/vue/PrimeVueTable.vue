@@ -23,7 +23,7 @@
         :header-style="{ width: col.width + 'px', minWidth: col.width + 'px' }"
       >
         <template v-if="isCustomCellScenario" #body="{ data, field }">
-          <span class="bench-custom-cell">{{ data[field] ?? '' }}</span>
+          <CustomCell :col="col" :row="data" :cell-value="data[field]" />
         </template>
       </Column>
     </DataTable>
@@ -38,6 +38,7 @@ import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { CustomCell } from '../stk-table/CustomCell.js';
 const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);
 
 // primevue 4 的组件样式由主题 preset 驱动（CSS-in-JS 运行时注入），

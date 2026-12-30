@@ -17,6 +17,7 @@
 import { ref, onMounted } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { getCustomCellMeta } from '../stk-table/CustomCell.js';
 
 // RevoGrid 自定义元素已在 app.js 启动时全局注册，此处不再重复 defineCustomElements。
 
@@ -27,7 +28,19 @@ const columns = tableColumns.map(it => ({
   size: it.width,
   pin: it.fixed === 'left' ? 'colPinStart' : it.fixed === 'right' ? 'colPinEnd' : undefined,
   ...(isCustomCellScenario
-    ? { cellTemplate: (h, props) => h('span', { class: 'bench-custom-cell' }, props.value ?? '') }
+    ? {
+        cellTemplate: (h, props) => {
+          const meta = getCustomCellMeta(it, props.value, props.model, props.rowIndex);
+          const cls = ['bench-custom-cell'];
+          if (meta.kind === 'user') cls.push('cc-user');
+          else if (meta.kind === 'tag' || meta.kind === 'gender') cls.push('cc-tag', meta.tagClass);
+          else if (meta.kind === 'color' || meta.kind === 'text') cls.push('cc-color-text', meta.colorClass);
+          else if (meta.kind === 'icon' || meta.kind === 'link') cls.push('cc-icon-text');
+          else if (meta.kind === 'actions') cls.push('cc-actions');
+          const text = meta.kind === 'actions' ? '编辑 删除' : meta.text;
+          return h('span', { class: cls.join(' ') }, text);
+        },
+      }
     : {}),
 }));
 

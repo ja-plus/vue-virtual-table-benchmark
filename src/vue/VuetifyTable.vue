@@ -19,6 +19,7 @@ import 'vuetify/lib/components/VTable/VTable.css';
 import 'vuetify/lib/components/VVirtualScroll/VVirtualScroll.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
 
 // vuetify 依赖 app.use 注入的 defaults/theme，模块级单例安装一次即可
 const vuetify = createVuetify();
@@ -49,12 +50,8 @@ const tableComponent = defineComponent({
         ? Object.fromEntries(
             tableColumns.map(col => [
               `item.${col.dataIndex}`,
-              ({ item, value }) =>
-                h(
-                  'span',
-                  { class: 'bench-custom-cell' },
-                  value ?? item?.[col.dataIndex] ?? '',
-                ),
+              ({ item, value, index }) =>
+                renderCustomCellVNode(col, value ?? item?.[col.dataIndex], item, index),
             ]),
           )
         : undefined;

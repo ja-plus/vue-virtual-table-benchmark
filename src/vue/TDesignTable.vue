@@ -29,6 +29,7 @@ import { Table } from 'tdesign-vue-next/esm/table/index.js';
 import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
 
 import 'tdesign-vue-next/es/style/index.css';
 
@@ -40,7 +41,7 @@ const columns = computed(() =>
     fixed: it.fixed,
     align: it.align,
     titleAlign: it.headerAlign,
-    ...(isCustomCellScenario ? { render: (h, { row, col }) => h('span', { class: 'bench-custom-cell' }, row[col.colKey] ?? '') } : {}),
+    ...(isCustomCellScenario ? { render: (_h, { row, col, rowIndex }) => renderCustomCellVNode(it, row[col.colKey], row, rowIndex) } : {}),
   })),
 );
 </script>

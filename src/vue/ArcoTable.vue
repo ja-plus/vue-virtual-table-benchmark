@@ -26,9 +26,10 @@
 </template>
 <script setup>
 import Table from '@arco-design/web-vue/es/table/index.js';
-import { computed, h } from 'vue';
+import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
 
 import '@arco-design/web-vue/es/table/style/index.js';
 
@@ -42,7 +43,7 @@ const columns = computed(() =>
     fixed: it.fixed,
     align: it.align,
     titleAlign: it.headerAlign,
-    ...(isCustomCellScenario ? { render: ({ record }) => h('span', { class: 'bench-custom-cell' }, record[it.dataIndex] ?? '') } : {}),
+    ...(isCustomCellScenario ? { render: ({ record, rowIndex }) => renderCustomCellVNode(it, record[it.dataIndex], record, rowIndex) } : {}),
   })),
 );
 </script>

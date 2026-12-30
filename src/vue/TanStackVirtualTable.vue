@@ -40,7 +40,7 @@
             class="v-cell"
             :style="{ width: col.width + 'px', textAlign: col.align || 'left' }"
           >
-            <CustomCell v-if="isCustomCellScenario" :cell-value="tableData[row.index][col.dataIndex]" />
+            <CustomCell v-if="isCustomCellScenario" :col="col" :row="tableData[row.index]" :cell-value="tableData[row.index][col.dataIndex]" />
             <template v-else>{{ tableData[row.index][col.dataIndex] ?? '' }}</template>
           </span>
         </div>

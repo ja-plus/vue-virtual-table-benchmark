@@ -54,7 +54,7 @@ npm run perf
 
 测试场景：
 - **纯文本场景**（默认，表名无后缀）：所有列均为普通文本列，**不是自定义单元格场景**；
-- **全部列自定义单元格场景**（表名带 `[customCell]` 后缀）：所有列均通过自定义单元格 / 自定义渲染器渲染；可通过 `?scenario=custom-cell` 在开发页面查看，默认 `npm run perf` 会同时测两个场景。
+- **全部列自定义单元格场景**（表名带 `[customCell]` 后缀）：所有列均通过自定义单元格 / 自定义渲染器渲染，模拟真实业务表格，包含用户头像/图标、状态 tag、颜色文本、进度条、链接以及带编辑/删除图标按钮的操作列；可通过 `?scenario=custom-cell` 在开发页面查看，默认 `npm run perf` 会同时测两个场景。
 
 调试选项：`npm run perf -- --only=revogrid,stk-table-vue` 仅测指定表格，`--out=/tmp/perf-out` 指定输出目录，`--no-serve` 写完报告后不启动本地报告服务；`--rounds=5` / `--warmup=1` / `--h-rounds=3` / `--h-warmup=1` 调整轮数，`--seed=123` 固定测试顺序，`--no-hscroll` 跳过横向滚动测试，`--scenarios=plain,custom-cell` 选择测试场景。
 
