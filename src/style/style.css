@@ -112,3 +112,27 @@ body{
 .cc-tag.cc-tag-red { color: #cb2634; background: #ffece8; }
 .cc-tag.cc-tag-blue { color: #165dff; background: #e8f3ff; }
 .cc-tag.cc-tag-pink { color: #c41d7f; background: #ffe8f1; }
+
+/* RevoGrid single-node custom cell fallbacks */
+.bench-custom-cell.cc-user::before {
+  content: attr(data-avatar);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  margin-right: 4px;
+  flex: 0 0 18px;
+  background: #165dff;
+}
+.bench-custom-cell.cc-user.cc-avatar-1::before { background: #00b42a; }
+.bench-custom-cell.cc-user.cc-avatar-2::before { background: #ff7d00; }
+.bench-custom-cell.cc-user.cc-avatar-3::before { background: #722ed1; }
+.bench-custom-cell.cc-user.cc-avatar-4::before { background: #eb2f96; }
+.bench-custom-cell.cc-kind-link::before { content: '✉'; margin-right: 4px; color: #165dff; font-size: 11px; }
+.bench-custom-cell.cc-kind-icon::before { content: '⌖'; margin-right: 4px; color: #86909c; font-size: 12px; }
+.bench-custom-cell.cc-kind-actions { color: #165dff; }

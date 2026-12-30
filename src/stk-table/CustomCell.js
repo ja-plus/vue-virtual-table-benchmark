@@ -8,8 +8,8 @@ const ICON_PATHS = {
   check: 'M3 8.5 6.5 12 13 5',
 };
 
-function icon(name) {
-  return h(
+function svgIcon(createElement, name) {
+  return createElement(
     'svg',
     {
       class: 'cc-svg',
@@ -23,8 +23,12 @@ function icon(name) {
       'stroke-linejoin': 'round',
       'aria-hidden': 'true',
     },
-    [h('path', { d: ICON_PATHS[name] })],
+    [createElement('path', { d: ICON_PATHS[name] })],
   );
+}
+
+function icon(name) {
+  return svgIcon(h, name);
 }
 
 function parseIntFromRowId(rowId) {
@@ -173,62 +177,135 @@ export function renderCustomCellHtml(col, value, row, rowIndex) {
 
 export function renderVTableCustomElements(col, value, row, rowIndex) {
   const meta = getCustomCellMeta(col, value, row, rowIndex);
-  const text =
-    meta.kind === 'gender' || meta.kind === 'tag' || meta.kind === 'actions'
-      ? meta.text
-      : meta.text;
+  const idx = toRowIndex(row, rowIndex);
+  const text = meta.text;
   const green = meta.colorClass === 'cc-color-green' || meta.tagClass === 'cc-tag-green';
-  const fill =
-    meta.kind === 'gender'
-      ? meta.text === 'Male'
-        ? '#165dff'
-        : '#eb2f96'
-      : meta.kind === 'tag' || meta.kind === 'gender'
-        ? green
-          ? '#00b42a'
-          : meta.tagClass === 'cc-tag-orange'
-            ? '#ff7d00'
-            : '#f53f3f'
-        : green
-          ? '#00b42a'
-          : '#f53f3f';
   const isTag = ['tag', 'gender'].includes(meta.kind);
   const isIcon = ['icon', 'link'].includes(meta.kind);
   const isActions = meta.kind === 'actions';
-  if (isTag) {
+  if (meta.kind === 'user') {
+    const avatarColors = ['#165dff', '#00b42a', '#ff7d00', '#722ed1', '#eb2f96'];
     return {
       elements: [
-        { type: 'rect', x: 6, y: 4, width: 64, height: 20, radius: 10, fill },
-        { type: 'text', x: 38, y: 14, text, fill: '#fff', fontSize: 11, textAlign: 'center', textBaseline: 'middle' },
+        { type: 'circle', x: 16, y: 14, radius: 8, fill: avatarColors[idx % 5] },
+        {
+          type: 'text',
+          x: 16,
+          y: 14,
+          text: meta.avatar.slice(0, 2),
+          fill: '#fff',
+          fontSize: 9,
+          fontWeight: 'bold',
+          textAlign: 'center',
+          textBaseline: 'middle',
+        },
+        {
+          type: 'text',
+          x: 30,
+          y: 14,
+          text,
+          fill: '#1d2129',
+          fontSize: 12,
+          fontWeight: 500,
+          textBaseline: 'middle',
+        },
       ],
-      expectedWidth: 80,
+      expectedWidth: 160,
+      expectedHeight: 28,
+    };
+  }
+  if (isTag) {
+    const tagColors = {
+      green: { bg: '#e8ffea', fg: '#009a29' },
+      orange: { bg: '#fff7e8', fg: '#d25f00' },
+      red: { bg: '#ffece8', fg: '#cb2634' },
+      blue: { bg: '#e8f3ff', fg: '#165dff' },
+      pink: { bg: '#ffe8f1', fg: '#c41d7f' },
+    };
+    const key = meta.kind === 'gender' ? (text === 'Male' ? 'blue' : 'pink') : green ? 'green' : meta.tagClass === 'cc-tag-orange' ? 'orange' : 'red';
+    const color = tagColors[key];
+    const w = Math.max(40, text.length * 7 + 16);
+    return {
+      elements: [
+        { type: 'rect', x: 8, y: 5, width: w, height: 18, radius: 9, fill: color.bg },
+        {
+          type: 'text',
+          x: 8 + w / 2,
+          y: 14,
+          text,
+          fill: color.fg,
+          fontSize: 11,
+          fontWeight: 500,
+          textAlign: 'center',
+          textBaseline: 'middle',
+        },
+      ],
+      expectedWidth: w + 16,
+      expectedHeight: 28,
+    };
+  }
+  if (meta.kind === 'score') {
+    const fillW = Math.round((42 * meta.barWidth) / 100);
+    return {
+      elements: [
+        { type: 'rect', x: 8, y: 11.5, width: 42, height: 5, radius: 3, fill: '#f0f1f5' },
+        { type: 'rect', x: 8, y: 11.5, width: fillW, height: 5, radius: 3, fill: '#165dff' },
+        {
+          type: 'text',
+          x: 56,
+          y: 14,
+          text,
+          fill: '#4e5969',
+          fontSize: 11,
+          textBaseline: 'middle',
+        },
+      ],
+      expectedWidth: 110,
       expectedHeight: 28,
     };
   }
   if (isActions) {
     return {
       elements: [
-        { type: 'text', x: 8, y: 14, text: '编辑  删除', fill: '#165dff', fontSize: 12, textBaseline: 'middle' },
+        { type: 'text', x: 8, y: 14, text: '编辑', fill: '#165dff', fontSize: 12, textBaseline: 'middle' },
+        { type: 'text', x: 44, y: 14, text: '删除', fill: '#cb2634', fontSize: 12, textBaseline: 'middle' },
       ],
-      expectedWidth: 110,
+      expectedWidth: 100,
       expectedHeight: 28,
     };
   }
   if (isIcon) {
     return {
       elements: [
-        { type: 'circle', x: 12, y: 14, radius: 4, fill: '#86909c' },
-        { type: 'text', x: 22, y: 14, text, fill: '#1d2129', fontSize: 12, textBaseline: 'middle' },
+        { type: 'circle', x: 12, y: 14, radius: 3.5, fill: meta.kind === 'link' ? '#165dff' : '#86909c' },
+        {
+          type: 'text',
+          x: 20,
+          y: 14,
+          text,
+          fill: meta.kind === 'link' ? '#165dff' : '#4e5969',
+          fontSize: 12,
+          textBaseline: 'middle',
+        },
       ],
-      expectedWidth: 120,
+      expectedWidth: 140,
       expectedHeight: 28,
     };
   }
   return {
     elements: [
-      { type: 'text', x: 8, y: 14, text, fill: meta.kind === 'user' ? '#165dff' : fill, fontSize: 12, textBaseline: 'middle' },
+      {
+        type: 'text',
+        x: 8,
+        y: 14,
+        text,
+        fill: green ? '#009a29' : '#cb2634',
+        fontSize: 12,
+        fontWeight: 500,
+        textBaseline: 'middle',
+      },
     ],
-    expectedWidth: 100,
+    expectedWidth: 120,
     expectedHeight: 28,
   };
 }
@@ -245,3 +322,36 @@ export const CustomCell = defineComponent({
     return () => renderCustomCellVNode(props.col, props.cellValue, props.row, props.rowIndex);
   },
 });
+
+
+export function renderRevoGridCustomCell(createElement, col, value, row, rowIndex) {
+  const meta = getCustomCellMeta(col, value, row, rowIndex);
+  const cls = ['bench-custom-cell'];
+  let text = meta.text;
+  if (meta.kind === 'user') {
+    cls.push('cc-user', meta.avatarClass);
+    return createElement('span', { class: cls.join(' '), 'data-avatar': meta.avatar }, text);
+  }
+  if (meta.kind === 'tag' || meta.kind === 'gender') {
+    cls.push('cc-tag', meta.tagClass);
+    return createElement('span', { class: cls.join(' ') }, text);
+  }
+  if (meta.kind === 'score') {
+    cls.push('cc-score-val', meta.colorClass);
+    return createElement('span', { class: cls.join(' ') }, text);
+  }
+  if (meta.kind === 'color' || meta.kind === 'text') {
+    cls.push('cc-color-text', meta.colorClass);
+    return createElement('span', { class: cls.join(' ') }, text);
+  }
+  if (meta.kind === 'icon' || meta.kind === 'link') {
+    cls.push('cc-icon-text', meta.kind === 'link' ? 'cc-kind-link' : 'cc-kind-icon');
+    return createElement('span', { class: cls.join(' ') }, text);
+  }
+  if (meta.kind === 'actions') {
+    cls.push('cc-actions', 'cc-kind-actions');
+    text = '编辑 删除';
+    return createElement('span', { class: cls.join(' ') }, text);
+  }
+  return createElement('span', { class: cls.join(' ') }, text);
+}
