@@ -426,7 +426,6 @@
         'scroll = rAF 回调后宏任务驱动 scrollTop/scrollLeft（两阶段：翻页滚动 + 500/300ms 快速拖动）， wheel = 合成滚轮事件（canvas 渲染表格如 VTable、canvas-vue-table）；<br>' +
         '实际滚动(px) 为会话中各阶段实际持久化的绝对位移之和，wheel 方式无可读滚动距离；<br>' +
         '横向平滑 FPS = 无横向 DOM 内容更新（整行渲染）时取浏览器 rAF 平均 FPS，有横向内容更新时取 min(rAF FPS, 内容更新率)；<br>' +
-        '版本/提交：本地 file: 依赖读取其源码仓库的 git HEAD 短 commit，dirty 表示工作区存在未提交修改；<br>' +
         '轮数：默认 1 轮预热 + 5 轮正式（纵向）、1 轮预热 + 3 轮正式（横向），每张表独立启动浏览器并随机顺序测量，各指标取中位数。',
       secCharts: '各维度对比',
       chartsNote: '条形图按优劣排序，最好的排最上面（★ 为该维度最优）。',
@@ -467,7 +466,6 @@
       thReason: '主观理由',
       colRenderType: '渲染方式',
       colVersion: '版本',
-      colRevision: '提交',
       colRenderMs: '渲染耗时(ms)',
       colFirstPaintMs: '首次出现(ms)',
       colRenderLongTaskMs: '渲染长任务(ms)',
@@ -561,7 +559,6 @@
         'wheel = synthetic wheel events (canvas-rendered tables such as VTable, canvas-vue-table);<br>' +
         'Actual scrolled (px) = sum of absolute displacements actually persisted across all phases in the session; wheel mode has no readable scroll distance;<br>' +
         'Horizontal Smooth FPS = browser rAF average FPS when there are no horizontal DOM content updates (full-row rendering), otherwise min(rAF FPS, content update rate);<br>' +
-        'Version / revision: local file: dependencies read the short git HEAD commit of their source repo; dirty means uncommitted changes exist;<br>' +
         'Rounds: default 1 warm-up + 5 measured (vertical), 1 warm-up + 3 measured (horizontal); each table launches an independent browser in randomized order and takes the median of each metric.',
       secCharts: 'Dimension Comparisons',
       chartsNote: 'Bars are sorted by performance, best on top (★ marks the best in that dimension).',
@@ -602,7 +599,6 @@
       thReason: 'Rationale',
       colRenderType: 'Render Type',
       colVersion: 'Version',
-      colRevision: 'Revision',
       colRenderMs: 'Render Time (ms)',
       colFirstPaintMs: 'First Appearance (ms)',
       colRenderLongTaskMs: 'Render Long Tasks (ms)',
@@ -841,7 +837,7 @@
       // tooltip 展示详细得分与排名，indicator 显示当前表格各维度排名
       formatter: function () {
         var i = curIdx;
-        var lines = ['<b>' + names[i] + (DATA[i].version ? '@' + DATA[i].version : '') + (DATA[i].revision ? ' (' + DATA[i].revision + (DATA[i].dirty ? ' dirty' : '') + ')' : '') + '</b>'];
+        var lines = ['<b>' + names[i] + (DATA[i].version ? '@' + DATA[i].version : '') + '</b>'];
         DIMS.forEach(function (d, di) {
           lines.push(
             T(d.label) + T('colon') +
@@ -917,7 +913,7 @@
       ],
     });
     var title = document.getElementById('radarTitle');
-    title.innerHTML = linkName(i) + (DATA[i].version ? '@' + DATA[i].version : '') + (DATA[i].revision ? ' (' + DATA[i].revision + (DATA[i].dirty ? ' dirty' : '') + ')' : '');
+    title.innerHTML = linkName(i) + (DATA[i].version ? '@' + DATA[i].version : '');
     title.style.color = c;
     chips.forEach(function (chip, j) { chip.classList.toggle('active', j === i); });
     startProgress();
@@ -1063,7 +1059,6 @@
     { key: 'table', label: 'thTable' },
     { key: 'renderType', label: 'colRenderType' },
     { key: 'version', label: 'colVersion' },
-    { key: 'revision', label: 'colRevision' },
     { key: 'renderMs', label: 'colRenderMs', lower: true },
     { key: 'firstPaintMs', label: 'colFirstPaintMs', lower: true },
     { key: 'renderLongTaskMs', label: 'colRenderLongTaskMs', lower: true },
@@ -1106,9 +1101,6 @@
         }
         if (c.key === 'version') {
           return '<td>' + (row.version || '-') + (row.source === 'local' ? ' (local)' : '') + '</td>';
-        }
-        if (c.key === 'revision') {
-          return '<td>' + (row.revision ? row.revision + (row.dirty ? ' (dirty)' : '') : '-') + '</td>';
         }
         var v = Number(row[c.key]) || 0;
         var cls = '';
