@@ -29,6 +29,32 @@
     font-size: 13px;
     color: #666;
   }
+  .scenario-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 4px;
+  }
+  .scenario-tabs a {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    background: #fff;
+    color: #4e5969;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .scenario-tabs a:hover { border-color: #1677ff; color: #1677ff; }
+  .scenario-tabs a.active {
+    border-color: #1677ff;
+    color: #1677ff;
+    background: #e6f4ff;
+    box-shadow: 0 0 0 1px #1677ff inset;
+    font-weight: 600;
+  }
   .lang-switch select {
     font: inherit;
     padding: 4px 8px;
@@ -282,6 +308,10 @@
       </select>
     </label>
   </div>
+  <div class="scenario-tabs" id="scenarioTabs">
+    <a id="tabPlain" href="?scenario=plain" data-i18n="tabPlain">纯文本场景（非自定义单元格）</a>
+    <a id="tabCustomCell" href="?scenario=custom-cell" data-i18n="tabCustomCell">全部列自定义单元格场景</a>
+  </div>
   <div class="meta" id="meta"></div>
   <div class="rank-note" data-i18n-html="rankNote">
     排名仅统计表格组件：vue-virtual-scroller、virtua、vueuc(VirtualList) 为通用虚拟列表组件，
@@ -370,8 +400,24 @@
 <script>
   /* global echarts */
   // __DATA__ / __META__ 为占位符，由 run-perf.mjs 生成报告时替换为真实数据
-  var DATA = __DATA__; // eslint-disable-line
+  var ALL_DATA = __DATA__; // eslint-disable-line
   var META = __META__; // eslint-disable-line
+  var SCENARIO =
+    new URLSearchParams(location.search).get('scenario') === 'custom-cell'
+      ? 'custom-cell'
+      : 'plain';
+  function stripCustomSuffix(name) {
+    return String(name || '').replace(/ \[customCell\]$/, '');
+  }
+  var DATA = ALL_DATA.filter(function (d) {
+    return (d.scenario || 'plain') === SCENARIO;
+  }).map(function (d) {
+    var row = {};
+    for (var k in d) if (Object.prototype.hasOwnProperty.call(d, k)) row[k] = d[k];
+    delete row.scenario;
+    row.table = stripCustomSuffix(d.table);
+    return row;
+  });
 
   // ---------------- 多语言 ----------------
   var LANG_STORAGE_KEY = 'perf-report-lang';
@@ -380,6 +426,11 @@
     zh: {
       pageTitle: '表格性能自动化测试报告',
       language: '语言',
+      tabPlain: '纯文本场景（非自定义单元格）',
+      tabCustomCell: '全部列自定义单元格场景',
+      metaScenario: '场景：',
+      scenarioPlainLabel: '纯文本（非自定义单元格）',
+      scenarioCustomLabel: '全部列自定义单元格',
       navToggle: '切换导航',
       navRadar: '雷达图',
       navFeatures: '功能丰富度',
@@ -392,7 +443,7 @@
         '滚动性能以纵向「平滑 FPS」为主指标：它同时受内容更新帧率与主线程 rAF 节奏约束；' +
         '「浏览器平均 FPS / 掉帧率」用于诊断主线程是否阻塞，不能单独等同于内容流畅度。<br>' +
         '综合评分雷达为 6 个维度归一化后的等权平均，不等同于纯滚动性能排名；横向滚动指标单独列出。<br>' +
-        '当前报告包含两个场景：<b>纯文本场景</b>（所有列均为普通文本列，<b>不是自定义单元格场景</b>）与<b>全部列自定义单元格场景</b>（表名带 <code>[customCell]</code> 后缀，所有列均通过自定义单元格/自定义渲染器渲染，包含头像/图标、状态 tag、颜色文本、进度条以及带图标按钮的操作列等真实业务单元格）。',
+        '顶部场景 Tab 可切换对比：<b>纯文本场景</b>（所有列均为普通文本列，<b>不是自定义单元格场景</b>）与<b>全部列自定义单元格场景</b>（所有列均通过自定义单元格/自定义渲染器渲染，包含头像/图标、状态 tag、颜色文本、进度条以及带图标按钮的操作列等真实业务单元格）；两个场景的数据分开统计、分开排名。',
       onlineApp: '▶ 在线对比应用（构建产物首页）',
       secRadar: '综合评分雷达图',
       secFeatures: '功能丰富度对比',
@@ -428,7 +479,7 @@
         '实际滚动(px) 为会话中各阶段实际持久化的绝对位移之和，wheel 方式无可读滚动距离；<br>' +
         '横向平滑 FPS = 无横向 DOM 内容更新（整行渲染）时取浏览器 rAF 平均 FPS，有横向内容更新时取 min(rAF FPS, 内容更新率)；<br>' +
         '轮数：默认 1 轮预热 + 5 轮正式（纵向）、1 轮预热 + 3 轮正式（横向），每张表独立启动浏览器并随机顺序测量，各指标取中位数；<br>' +
-        '场景：无后缀 = 纯文本场景（非自定义单元格）；带 [customCell] 后缀 = 全部列自定义单元格场景（头像/图标、tag、颜色文本、进度条、操作列按钮等）。',
+        '场景：通过顶部场景 Tab 切换；纯文本场景所有列均为普通文本（非自定义单元格）；全部列自定义单元格场景包含头像/图标、tag、颜色文本、进度条、操作列按钮等。',
       secCharts: '各维度对比',
       chartsNote: '条形图按优劣排序，最好的排最上面（★ 为该维度最优）。',
       metaTime: '时间：',
@@ -514,6 +565,11 @@
     en: {
       pageTitle: 'Table Performance Automated Test Report',
       language: 'Language',
+      tabPlain: 'Plain text (not custom-cell)',
+      tabCustomCell: 'All-columns custom-cell',
+      metaScenario: 'Scenario: ',
+      scenarioPlainLabel: 'Plain text (not custom-cell)',
+      scenarioCustomLabel: 'All-columns custom-cell',
       navToggle: 'Toggle navigation',
       navRadar: 'Radar',
       navFeatures: 'Feature Richness',
@@ -526,7 +582,7 @@
         'Scroll performance uses "Smooth FPS" as the primary metric: it is constrained by both content update rate and main-thread rAF cadence; ' +
         '"Browser average FPS / Dropped frame rate" are used to diagnose main-thread blocking and do not alone represent content smoothness.<br>' +
         'The overall score radar is the equal-weight average of 6 normalized dimensions and is not the same as a pure scroll-performance ranking; horizontal scrolling metrics are listed separately.<br>' +
-        'This report contains two scenarios: the <b>plain-text scenario</b> (all columns are plain text, <b>not a custom-cell scenario</b>) and the <b>all-columns custom-cell scenario</b> (table names have a <code>[customCell]</code> suffix; every column is rendered through a custom cell / custom renderer with realistic business UI: avatars/icons, status tags, colored text, progress bars, and an action column with icon buttons).',
+        'Use the scenario tabs at the top to switch comparisons: the <b>plain-text scenario</b> (all columns are plain text, <b>not a custom-cell scenario</b>) and the <b>all-columns custom-cell scenario</b> (every column is rendered through a custom cell / custom renderer with realistic business UI: avatars/icons, status tags, colored text, progress bars, and an action column with icon buttons); the two scenarios are measured and ranked separately.',
       onlineApp: '▶ Online comparison app (built site home)',
       secRadar: 'Overall Score Radar',
       secFeatures: 'Feature Richness Comparison',
@@ -563,7 +619,7 @@
         'Actual scrolled (px) = sum of absolute displacements actually persisted across all phases in the session; wheel mode has no readable scroll distance;<br>' +
         'Horizontal Smooth FPS = browser rAF average FPS when there are no horizontal DOM content updates (full-row rendering), otherwise min(rAF FPS, content update rate);<br>' +
         'Rounds: default 1 warm-up + 5 measured (vertical), 1 warm-up + 3 measured (horizontal); each table launches an independent browser in randomized order and takes the median of each metric;<br>' +
-        'Scenarios: no suffix = plain-text scenario (not custom-cell); [customCell] suffix = all-columns custom-cell scenario (avatars/icons, tags, colored text, progress bars, action buttons, etc.).',
+        'Scenarios: switch via the tabs at the top; the plain-text scenario uses plain text columns (not custom-cell), while the all-columns custom-cell scenario includes avatars/icons, tags, colored text, progress bars, action buttons, etc.',
       secCharts: 'Dimension Comparisons',
       chartsNote: 'Bars are sorted by performance, best on top (★ marks the best in that dimension).',
       metaTime: 'Time: ',
@@ -775,8 +831,15 @@
 
   // ---------------- 元信息 ----------------
   function renderMeta() {
+    var order = (META.order || [])
+      .filter(function (label) {
+        var s = / \[customCell\]$/.test(label) ? 'custom-cell' : 'plain';
+        return s === SCENARIO;
+      })
+      .map(stripCustomSuffix);
     document.getElementById('meta').innerHTML =
       T('metaTime') + META.time +
+      '　|　' + T('metaScenario') + T(SCENARIO === 'custom-cell' ? 'scenarioCustomLabel' : 'scenarioPlainLabel') +
       T('metaEnv') +
       (META.refreshHz ? T('metaRefresh') + META.refreshHz + T('metaHz') : '') +
       T('metaData') +
@@ -789,11 +852,13 @@
             hrounds: META.hScrollRounds || 0,
           })
         : '') +
-      (META.order && META.order.length
-        ? '　|　' + fmt(T('metaOrder'), { seed: META.seed, order: META.order.join(', ') })
+      (order.length
+        ? '　|　' + fmt(T('metaOrder'), { seed: META.seed, order: order.join(', ') })
         : '');
   }
   renderMeta();
+  document.getElementById('tabPlain').classList.toggle('active', SCENARIO === 'plain');
+  document.getElementById('tabCustomCell').classList.toggle('active', SCENARIO === 'custom-cell');
 
   // ---------------- 雷达图 ----------------
   var DIMS = [

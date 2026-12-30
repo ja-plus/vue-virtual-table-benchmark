@@ -1,7 +1,7 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
-import { scenarioLabel } from '../stk-table/scenario.js';
+import { SCENARIO } from '../stk-table/scenario.js';
 
 const depVersion = name => {
   const spec = String(pkg.dependencies?.[name] ?? '');
@@ -129,6 +129,11 @@ function getInitialTab() {
 
 const activeTab = shallowRef(getInitialTab());
 
+function scenarioHref(scenario) {
+  const key = activeTab.value?.key;
+  return `?scenario=${scenario}${key ? '#' + key : ''}`;
+}
+
 function switchTab(tab) {
   activeTab.value = tab;
   location.hash = tab.key;
@@ -147,7 +152,10 @@ onMounted(() => {
 
 <template>
   <div>
-    <div class="scenario-badge">当前场景：{{ scenarioLabel }}（表名带 [customCell] 为全部列自定义单元格场景）</div>
+    <div class="scenario-tabs">
+      <a :class="{ active: SCENARIO === 'plain' }" :href="scenarioHref('plain')">纯文本场景（非自定义单元格）</a>
+      <a :class="{ active: SCENARIO === 'custom-cell' }" :href="scenarioHref('custom-cell')">全部列自定义单元格场景</a>
+    </div>
     <div class="tab-bar">
       <button
         v-for="tab in tabs"
