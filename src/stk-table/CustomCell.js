@@ -327,31 +327,29 @@ export const CustomCell = defineComponent({
 export function renderRevoGridCustomCell(createElement, col, value, row, rowIndex) {
   const meta = getCustomCellMeta(col, value, row, rowIndex);
   const cls = ['bench-custom-cell'];
-  let text = meta.text;
   if (meta.kind === 'user') {
     cls.push('cc-user', meta.avatarClass);
-    return createElement('span', { class: cls.join(' '), 'data-avatar': meta.avatar }, text);
+    return createElement('span', { class: cls.join(' '), 'data-avatar': meta.avatar }, meta.text);
   }
   if (meta.kind === 'tag' || meta.kind === 'gender') {
     cls.push('cc-tag', meta.tagClass);
-    return createElement('span', { class: cls.join(' ') }, text);
+    return createElement('span', { class: cls.join(' ') }, meta.text);
   }
   if (meta.kind === 'score') {
-    cls.push('cc-score-val', meta.colorClass);
-    return createElement('span', { class: cls.join(' ') }, text);
+    cls.push('cc-score-val', `cc-bar-${Math.round(meta.barWidth / 20)}`);
+    return createElement('span', { class: cls.join(' ') }, meta.text);
   }
   if (meta.kind === 'color' || meta.kind === 'text') {
     cls.push('cc-color-text', meta.colorClass);
-    return createElement('span', { class: cls.join(' ') }, text);
+    return createElement('span', { class: cls.join(' ') }, meta.text);
   }
   if (meta.kind === 'icon' || meta.kind === 'link') {
     cls.push('cc-icon-text', meta.kind === 'link' ? 'cc-kind-link' : 'cc-kind-icon');
-    return createElement('span', { class: cls.join(' ') }, text);
+    return createElement('span', { class: cls.join(' ') }, meta.text);
   }
   if (meta.kind === 'actions') {
     cls.push('cc-actions', 'cc-kind-actions');
-    text = '编辑 删除';
-    return createElement('span', { class: cls.join(' ') }, text);
+    return createElement('span', { class: cls.join(' ') }, '');
   }
-  return createElement('span', { class: cls.join(' ') }, text);
+  return createElement('span', { class: cls.join(' ') }, meta.text);
 }
