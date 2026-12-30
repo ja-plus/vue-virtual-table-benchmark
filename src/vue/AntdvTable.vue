@@ -24,8 +24,9 @@
 <script setup>
 import { STable } from '@surely-vue/table';
 import '@surely-vue/table/dist/index.css';
-import { computed } from 'vue';
+import { computed, h } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 
 const columns = computed(() =>
   tableColumns.map(it => ({
@@ -34,6 +35,7 @@ const columns = computed(() =>
     width: it.width,
     fixed: it.fixed,
     align: it.align,
+    ...(isCustomCellScenario ? { customRender: ({ text }) => h('span', { class: 'bench-custom-cell' }, text ?? '') } : {}),
   })),
 );
 const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);

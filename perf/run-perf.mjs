@@ -47,6 +47,16 @@ const WARMUP_ROUNDS = numberArg('warmup', 1); // 预热轮数（结果丢弃，�
 const H_SCROLL_ENABLED = !CLI_ARGS.includes('--no-hscroll');
 const H_SCROLL_ROUNDS = numberArg('h-rounds', 3);
 const H_WARMUP_ROUNDS = numberArg('h-warmup', 1);
+const SCENARIOS_ARG = CLI_ARGS.find(a => a.startsWith('--scenarios='));
+const SCENARIOS = (SCENARIOS_ARG
+  ? SCENARIOS_ARG.slice('--scenarios='.length).split(',').map(v => v.trim()).filter(Boolean)
+  : ['plain', 'custom-cell']
+).filter(v => v === 'plain' || v === 'custom-cell');
+if (!SCENARIOS.length) SCENARIOS.push('plain');
+const SCENARIO_LABEL = { plain: '纯文本', 'custom-cell': '全部列自定义单元格' };
+const scenarioPageUrl = (base, scenario) =>
+  `${base}?scenario=${encodeURIComponent(scenario)}#blank`;
+
 const RENDER_TIMEOUT = 10000; // 渲染稳定等待超时（ms）
 const SEED_ARG = CLI_ARGS.find(a => a.startsWith('--seed='));
 const SEED = SEED_ARG
@@ -876,7 +886,7 @@ async function main() {
       viewport: { width: 1600, height: 1000 },
     });
     page.on('pageerror', e => console.warn('  [pageerror]', e.message));
-    await page.goto(`${baseUrl}#blank`, { waitUntil: 'load' });
+    await page.goto(scenarioPageUrl(baseUrl, 'plain'), { waitUntil: 'load' });
     await page.waitForSelector('.tab-btn');
     await page.waitForTimeout(500);
     refreshMs = await page.evaluate(measureRefreshPeriod);
@@ -902,12 +912,8 @@ async function main() {
     await probeBrowser.close();
   }
 
-  const rng = createRng(SEED);
-  const order = shuffled(validLabels, rng);
-  console.log(`  测试顺序（seed=${SEED}）: ${order.join(', ')}`);
-
   const infos = new Map();
-  for (const label of order) {
+  for (const label of validLabels) {
     const info = await packageInfoOf(label);
     infos.set(label, info);
     const rev = info.revision
@@ -922,7 +928,16 @@ async function main() {
   }
 
   const results = [];
+  const measuredOrder = [];
+  for (let scenarioIdx = 0; scenarioIdx < SCENARIOS.length; scenarioIdx++) {
+    const scenario = SCENARIOS[scenarioIdx];
+    const rng = createRng((SEED + scenarioIdx * 0x9e3779b9) >>> 0);
+    const order = shuffled(validLabels, rng);
+    console.log(`\n  [场景] ${SCENARIO_LABEL[scenario]} (${scenario})`);
+    console.log(`  测试顺序（seed=${SEED}）: ${order.join(', ')}`);
   for (const label of order) {
+    const displayLabel = scenario === 'custom-cell' ? `${label} [customCell]` : label;
+    measuredOrder.push(displayLabel);
     const info = infos.get(label);
     // 每张表独立启动浏览器，避免上一张表遗留的 JIT/堆/渲染状态影响下一张表
     const browser = await chromium.launch({
@@ -934,9 +949,9 @@ async function main() {
         viewport: { width: 1600, height: 1000 },
       });
       page.on('pageerror', e =>
-        console.warn(`  [${label} pageerror]`, e.message),
+        console.warn(`  [${displayLabel} pageerror]`, e.message),
       );
-      await page.goto(`${baseUrl}#blank`, { waitUntil: 'load' });
+      await page.goto(scenarioPageUrl(baseUrl, scenario), { waitUntil: 'load' });
       await page.waitForSelector('.tab-btn');
       await page.evaluate(installPerfHooks);
       const labels = (await page.locator('.tab-btn').allTextContents()).map(s =>
@@ -944,7 +959,7 @@ async function main() {
       );
       const buttonIdx = labels.indexOf(label);
       if (buttonIdx < 0) throw new Error(`未找到 Tab: ${label}`);
-      process.stdout.write(`  测试 ${label.padEnd(22)}`);
+      process.stdout.write(`  测试 ${displayLabel.padEnd(32)}`);
       await page.waitForTimeout(80);
 
       await page.evaluate(() => (window.__longTasks.length = 0));
@@ -1025,7 +1040,7 @@ async function main() {
 
       const vertical = await measureAxis('y', SCROLL_ROUNDS, WARMUP_ROUNDS);
       if (vertical.method === 'scroll+drag' && vertical.moved === 0) {
-        console.warn(`  ⚠ ${label}: 纵向滚动容器未实际滚动，FPS 数据无效`);
+        console.warn(`  ⚠ ${displayLabel}: 纵向滚动容器未实际滚动，FPS 数据无效`);
       }
       // 平滑 FPS = min(浏览器帧率, 内容更新帧率)：被 throttle 的表格内容更新少，体感帧率被拉低
       const smoothFpsVal =
@@ -1046,7 +1061,7 @@ async function main() {
           (horizontal.method === 'wheel' || horizontal.moved > 0);
         if (!active) {
           if (horizontal.method !== 'none') {
-            console.warn(`  ⚠ ${label}: 横向滚动容器未实际滚动`);
+            console.warn(`  ⚠ ${displayLabel}: 横向滚动容器未实际滚动`);
           }
           horizontal = { ...horizontal, stats: null };
         } else if (horizontal.stats) {
@@ -1093,7 +1108,8 @@ async function main() {
         0,
       );
       results.push({
-        table: label,
+        table: displayLabel,
+        scenario,
         url: URL_MAP[label] || '',
         renderType: RENDER_TYPE[label] || 'Vue DOM',
         version: info.version,
@@ -1148,12 +1164,20 @@ async function main() {
       await browser.close();
     }
   }
+  }
 
   server.close();
 
   // 报告展示顺序固定为 Tab 顺序（stk-table-vue / flash / vapor 置顶），
   // 随机顺序只用于测量阶段（记录在 META.order），避免报告里表格顺序每次跑分都变化。
-  results.sort((a, b) => validLabels.indexOf(a.table) - validLabels.indexOf(b.table));
+  results.sort((a, b) => {
+    const sa = SCENARIOS.indexOf(a.scenario);
+    const sb = SCENARIOS.indexOf(b.scenario);
+    if (sa !== sb) return sa - sb;
+    const la = a.table.replace(/ \[customCell\]$/, '');
+    const lb = b.table.replace(/ \[customCell\]$/, '');
+    return validLabels.indexOf(la) - validLabels.indexOf(lb);
+  });
 
   // ---------------- 输出报告 ----------------
   console.log('\n[4/4] 测试结果汇总：\n');
@@ -1241,7 +1265,8 @@ async function main() {
         hWarmupRounds: H_SCROLL_ENABLED ? H_WARMUP_ROUNDS : 0,
         hScrollEnabled: H_SCROLL_ENABLED,
         seed: SEED,
-        order,
+        scenarios: SCENARIOS,
+        order: measuredOrder,
         browserPerTable: true,
       }),
     );

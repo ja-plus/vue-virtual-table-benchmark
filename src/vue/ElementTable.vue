@@ -24,8 +24,9 @@ import {
   TableV2,
   TableV2FixedDir,
 } from 'element-plus/es/components/table-v2/index.mjs';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 import 'element-plus/theme-chalk/index.css';
 const fixedMap = {
   left: TableV2FixedDir.LEFT,
@@ -40,6 +41,7 @@ const columns = computed(() =>
     fixed: fixedMap[it.fixed],
     align: it.align,
     titleAlign: it.headerAlign,
+    ...(isCustomCellScenario ? { cellRenderer: ({ cellData }) => h('span', { class: 'bench-custom-cell' }, cellData ?? '') } : {}),
   })),
 );
 

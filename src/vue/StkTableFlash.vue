@@ -10,7 +10,7 @@
       scrollbar
       fixed-col-shadow
       empty-cell-text=""
-      :columns="tableColumns"
+      :columns="isCustomCellScenario ? customTableColumns : tableColumns"
       :data-source="tableData"
     ></StkTable>
   </div>
@@ -18,7 +18,8 @@
 
 <script setup>
 import { StkTable, registerFeature, useFlash } from 'stk-table-vue';
-import { tableColumns, tableData } from '../stk-table/props.js';
+import { tableColumns, customTableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 import 'stk-table-vue/lib/style.css';
 
 registerFeature(useFlash);

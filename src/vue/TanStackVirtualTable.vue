@@ -40,7 +40,8 @@
             class="v-cell"
             :style="{ width: col.width + 'px', textAlign: col.align || 'left' }"
           >
-            {{ tableData[row.index][col.dataIndex] ?? '' }}
+            <CustomCell v-if="isCustomCellScenario" :cell-value="tableData[row.index][col.dataIndex]" />
+            <template v-else>{{ tableData[row.index][col.dataIndex] ?? '' }}</template>
           </span>
         </div>
       </div>
@@ -52,6 +53,8 @@
 import { computed, ref } from 'vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
+import { CustomCell } from '../stk-table/CustomCell.js';
 
 // 列宽总和（行与表头横向对齐）
 const totalWidth = computed(() =>

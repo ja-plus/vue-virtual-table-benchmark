@@ -1,6 +1,7 @@
 <script setup>
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
+import { scenarioLabel } from '../stk-table/scenario.js';
 
 const depVersion = name => {
   const spec = String(pkg.dependencies?.[name] ?? '');
@@ -146,6 +147,7 @@ onMounted(() => {
 
 <template>
   <div>
+    <div class="scenario-badge">当前场景：{{ scenarioLabel }}（表名带 [customCell] 为全部列自定义单元格场景）</div>
     <div class="tab-bar">
       <button
         v-for="tab in tabs"
@@ -201,4 +203,5 @@ onMounted(() => {
   font-weight: normal;
   color: #999;
 }
+.scenario-badge { margin: 0 0 8px; font-size: 13px; color: #666; }
 </style>

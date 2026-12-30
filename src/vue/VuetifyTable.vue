@@ -6,26 +6,19 @@
       <li>不支持左右固定列</li>
       <li>不支持横向虚拟滚动：整行渲染，仅容器横向滚动</li>
     </ul>
-    <VDataTableVirtual
-      :style="{ '--vt-table-min-width': scrollX + 'px' }"
-      :headers="headers"
-      :items="tableData"
-      item-height="28"
-      height="600"
-      fixed-header
-      hover
-    />
+    <component :is="tableComponent" />
   </div>
 </template>
 
 <script setup>
-import { computed, getCurrentInstance } from 'vue';
+import { computed, defineComponent, getCurrentInstance, h } from 'vue';
 import { createVuetify } from 'vuetify';
 import { VDataTableVirtual } from 'vuetify/lib/components/VDataTable/index.mjs';
 import 'vuetify/lib/components/VDataTable/VDataTable.css';
 import 'vuetify/lib/components/VTable/VTable.css';
 import 'vuetify/lib/components/VVirtualScroll/VVirtualScroll.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 
 // vuetify 依赖 app.use 注入的 defaults/theme，模块级单例安装一次即可
 const vuetify = createVuetify();
@@ -37,6 +30,8 @@ function ensureVuetify() {
 }
 ensureVuetify();
 
+const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);
+
 const headers = computed(() =>
   tableColumns.map(c => ({
     title: c.title,
@@ -45,7 +40,40 @@ const headers = computed(() =>
     align: c.align === 'right' ? 'end' : 'start',
   })),
 );
-const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);
+
+const tableComponent = defineComponent({
+  name: 'VuetifyTableInstance',
+  setup() {
+    return () => {
+      const slots = isCustomCellScenario
+        ? Object.fromEntries(
+            tableColumns.map(col => [
+              `item.${col.dataIndex}`,
+              ({ item, value }) =>
+                h(
+                  'span',
+                  { class: 'bench-custom-cell' },
+                  value ?? item?.[col.dataIndex] ?? '',
+                ),
+            ]),
+          )
+        : undefined;
+      return h(
+        VDataTableVirtual,
+        {
+          style: { '--vt-table-min-width': scrollX + 'px' },
+          headers: headers.value,
+          items: tableData,
+          itemHeight: 28,
+          height: 600,
+          fixedHeader: true,
+          hover: true,
+        },
+        slots,
+      );
+    };
+  },
+});
 </script>
 
 <style>

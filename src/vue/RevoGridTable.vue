@@ -16,6 +16,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 
 // RevoGrid 自定义元素已在 app.js 启动时全局注册，此处不再重复 defineCustomElements。
 
@@ -25,6 +26,9 @@ const columns = tableColumns.map(it => ({
   name: it.title,
   size: it.width,
   pin: it.fixed === 'left' ? 'colPinStart' : it.fixed === 'right' ? 'colPinEnd' : undefined,
+  ...(isCustomCellScenario
+    ? { cellTemplate: (h, props) => h('span', { class: 'bench-custom-cell' }, props.value ?? '') }
+    : {}),
 }));
 
 // Web Component 集成：columns/source 需作为属性（而非 HTML 属性）传入，

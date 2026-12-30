@@ -17,7 +17,9 @@
 <script setup>
 import { SimpleTable } from '@simple-table/vue';
 import '@simple-table/vue/styles.css';
+import { h } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 
 // @simple-table/vue 列定义：accessor=数据字段, label=表头, width=列宽, pinned=固定位置
 const columns = tableColumns.map(it => ({
@@ -26,5 +28,8 @@ const columns = tableColumns.map(it => ({
   width: it.width,
   pinned: it.fixed,
   align: it.align,
+  ...(isCustomCellScenario
+    ? { cellRenderer: ({ value }) => h('span', { class: 'bench-custom-cell' }, value ?? '') }
+    : {}),
 }));
 </script>

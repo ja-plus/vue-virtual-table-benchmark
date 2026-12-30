@@ -391,7 +391,8 @@
         '不属于表格组件，不加入排名（实现代码保留于 src/vue/ 下，但未注册进应用）。<br>' +
         '滚动性能以纵向「平滑 FPS」为主指标：它同时受内容更新帧率与主线程 rAF 节奏约束；' +
         '「浏览器平均 FPS / 掉帧率」用于诊断主线程是否阻塞，不能单独等同于内容流畅度。<br>' +
-        '综合评分雷达为 6 个维度归一化后的等权平均，不等同于纯滚动性能排名；横向滚动指标单独列出。',
+        '综合评分雷达为 6 个维度归一化后的等权平均，不等同于纯滚动性能排名；横向滚动指标单独列出。<br>' +
+        '当前报告包含两个场景：<b>纯文本场景</b>（所有列均为普通文本列，<b>不是自定义单元格场景</b>）与<b>全部列自定义单元格场景</b>（表名带 <code>[customCell]</code> 后缀，所有列均通过自定义单元格/自定义渲染器渲染）。',
       onlineApp: '▶ 在线对比应用（构建产物首页）',
       secRadar: '综合评分雷达图',
       secFeatures: '功能丰富度对比',
@@ -426,7 +427,8 @@
         'scroll = rAF 回调后宏任务驱动 scrollTop/scrollLeft（两阶段：翻页滚动 + 500/300ms 快速拖动）， wheel = 合成滚轮事件（canvas 渲染表格如 VTable、canvas-vue-table）；<br>' +
         '实际滚动(px) 为会话中各阶段实际持久化的绝对位移之和，wheel 方式无可读滚动距离；<br>' +
         '横向平滑 FPS = 无横向 DOM 内容更新（整行渲染）时取浏览器 rAF 平均 FPS，有横向内容更新时取 min(rAF FPS, 内容更新率)；<br>' +
-        '轮数：默认 1 轮预热 + 5 轮正式（纵向）、1 轮预热 + 3 轮正式（横向），每张表独立启动浏览器并随机顺序测量，各指标取中位数。',
+        '轮数：默认 1 轮预热 + 5 轮正式（纵向）、1 轮预热 + 3 轮正式（横向），每张表独立启动浏览器并随机顺序测量，各指标取中位数；<br>' +
+        '场景：无后缀 = 纯文本场景（非自定义单元格）；带 [customCell] 后缀 = 全部列自定义单元格场景。',
       secCharts: '各维度对比',
       chartsNote: '条形图按优劣排序，最好的排最上面（★ 为该维度最优）。',
       metaTime: '时间：',
@@ -523,7 +525,8 @@
         'not table components, so they are excluded from the ranking (their implementations remain under src/vue/, but are not registered in the app).<br>' +
         'Scroll performance uses "Smooth FPS" as the primary metric: it is constrained by both content update rate and main-thread rAF cadence; ' +
         '"Browser average FPS / Dropped frame rate" are used to diagnose main-thread blocking and do not alone represent content smoothness.<br>' +
-        'The overall score radar is the equal-weight average of 6 normalized dimensions and is not the same as a pure scroll-performance ranking; horizontal scrolling metrics are listed separately.',
+        'The overall score radar is the equal-weight average of 6 normalized dimensions and is not the same as a pure scroll-performance ranking; horizontal scrolling metrics are listed separately.<br>' +
+        'This report contains two scenarios: the <b>plain-text scenario</b> (all columns are plain text, <b>not a custom-cell scenario</b>) and the <b>all-columns custom-cell scenario</b> (table names have a <code>[customCell]</code> suffix; every column is rendered through a custom cell / custom renderer).',
       onlineApp: '▶ Online comparison app (built site home)',
       secRadar: 'Overall Score Radar',
       secFeatures: 'Feature Richness Comparison',
@@ -559,7 +562,8 @@
         'wheel = synthetic wheel events (canvas-rendered tables such as VTable, canvas-vue-table);<br>' +
         'Actual scrolled (px) = sum of absolute displacements actually persisted across all phases in the session; wheel mode has no readable scroll distance;<br>' +
         'Horizontal Smooth FPS = browser rAF average FPS when there are no horizontal DOM content updates (full-row rendering), otherwise min(rAF FPS, content update rate);<br>' +
-        'Rounds: default 1 warm-up + 5 measured (vertical), 1 warm-up + 3 measured (horizontal); each table launches an independent browser in randomized order and takes the median of each metric.',
+        'Rounds: default 1 warm-up + 5 measured (vertical), 1 warm-up + 3 measured (horizontal); each table launches an independent browser in randomized order and takes the median of each metric;<br>' +
+        'Scenarios: no suffix = plain-text scenario (not custom-cell); [customCell] suffix = all-columns custom-cell scenario.',
       secCharts: 'Dimension Comparisons',
       chartsNote: 'Bars are sorted by performance, best on top (★ marks the best in that dimension).',
       metaTime: 'Time: ',

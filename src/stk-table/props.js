@@ -1,4 +1,6 @@
-const customCell = void 0; // props => props.cellValue;
+import { CustomCell } from './CustomCell.js';
+
+const customCell = CustomCell;
 
 export const tableColumns = [
   {
@@ -101,3 +103,5 @@ export const tableData = new Array(10000).fill(0).map((it, i) => {
   }
   return row;
 });
+
+export const customTableColumns = tableColumns.map(col => ({ ...col, customCell: CustomCell }));

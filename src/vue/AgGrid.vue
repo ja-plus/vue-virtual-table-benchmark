@@ -27,6 +27,7 @@ import {
 import { AgGridVue } from 'ag-grid-vue3';
 import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 const defaultColDef = {
@@ -47,6 +48,9 @@ const columnDefs = computed(() =>
     cellClass: it.className,
     textAlign: it.align,
     headerStyle: it.headerAlign ? { textAlign: it.headerAlign } : undefined,
+    ...(isCustomCellScenario
+      ? { cellRenderer: params => `<span class="bench-custom-cell">${params.value ?? ''}</span>` }
+      : {}),
   })),
 );
 </script>

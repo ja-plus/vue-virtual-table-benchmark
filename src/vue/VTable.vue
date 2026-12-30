@@ -2,6 +2,7 @@
 import { ListTable } from '@visactor/vtable';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { onMounted, useTemplateRef } from 'vue';
+import { isCustomCellScenario } from '../stk-table/scenario.js';
 
 const tableRef = useTemplateRef('tableRef');
 
@@ -13,6 +14,15 @@ const columns = tableColumns.map(it => {
     fixed: it.fixed,
     align: it.align,
     titleAlign: it.headerAlign,
+    ...(isCustomCellScenario
+      ? {
+          customRender: ({ value }) => ({
+            elements: [{ type: 'text', text: String(value ?? ''), x: 8, y: 14 }],
+            expectedWidth: it.width,
+            expectedHeight: 28,
+          }),
+        }
+      : {}),
   };
 });
 
