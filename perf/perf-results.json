@@ -472,7 +472,7 @@
     }
   },
   {
-    "table": "ant-design-vue(surely-vue)",
+    "table": "surely-vue(ant-design)",
     "url": "https://www.surelyvue.com/",
     "renderType": "Vue DOM",
     "version": "5.1.6",

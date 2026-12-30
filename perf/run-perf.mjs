@@ -78,7 +78,7 @@ const PACKAGE_OF = {
   'element-plus': 'element-plus',
   'arco-design': '@arco-design/web-vue',
   tdesign: 'tdesign-vue-next',
-  'ant-design-vue(surely-vue)': '@surely-vue/table',
+  'surely-vue(ant-design)': '@surely-vue/table',
   'v-table': '@visactor/vtable',
   'ag-grid': 'ag-grid-vue3',
   vuetify: 'vuetify',
@@ -99,7 +99,7 @@ const URL_MAP = {
   'element-plus': 'https://element-plus.org/',
   'arco-design': 'https://arco.design/vue/',
   tdesign: 'https://tdesign.tencent.com/vue-next/',
-  'ant-design-vue(surely-vue)': 'https://www.surelyvue.com/',
+  'surely-vue(ant-design)': 'https://www.surelyvue.com/',
   'v-table': 'https://visactor.io/vtable/',
   'ag-grid': 'https://www.ag-grid.com/',
   vuetify: 'https://vuetifyjs.com/',
@@ -134,7 +134,7 @@ const USABILITY = {
   'element-plus': { fixed: 1, rowHeight: 1, hVirtual: 0, width: 0.5, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
   'arco-design': { fixed: 0, rowHeight: 0, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 0, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 0 },
   tdesign: { fixed: 0.5, rowHeight: 0.5, hVirtual: 0, width: 1, filtering: 1, sorting: 1, editing: 1, export: 0, treeExpand: 0.5, cellMerge: 0.5, headerGroup: 1, rangeSelection: 0.5, noBlank: 0 },
-  'ant-design-vue(surely-vue)': {
+  'surely-vue(ant-design)': {
     fixed: 1,
     rowHeight: 0.5,
     hVirtual: 0.5,
@@ -178,7 +178,7 @@ const RENDER_TYPE = {
   'element-plus': 'Vue DOM',
   'arco-design': 'Vue DOM',
   tdesign: 'Vue DOM',
-  'ant-design-vue(surely-vue)': 'Vue DOM',
+  'surely-vue(ant-design)': 'Vue DOM',
   vuetify: 'Vue DOM',
   primevue: 'Vue DOM',
   'v-table': 'Canvas',
@@ -213,7 +213,7 @@ const EASE_OF_USE = {
     note: 'API 简洁、文档清晰，但大数据场景能力薄弱',
   },
   tdesign: { score: 3, note: '上手简单但文档细节一般，虚拟滚动配置需自行探索' },
-  'ant-design-vue(surely-vue)': {
+  'surely-vue(ant-design)': {
     score: 3,
     note: '继承 antd 配置体系，文档较少，hVirtual 启用需摸索',
   },

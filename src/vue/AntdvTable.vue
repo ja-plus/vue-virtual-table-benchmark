@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2>ant-design-vue (Surely Vue Table)</h2>
+    <h2>surely-vue(ant-design)</h2>
     <ul>
       <li>4.x Table 不支持虚拟滚动，接入同团队的 Surely Vue Table</li>
       <li>商业组件，可免费使用但带水印</li>

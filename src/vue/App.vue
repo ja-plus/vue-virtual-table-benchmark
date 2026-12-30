@@ -68,7 +68,7 @@ const tabs = [
   },
   {
     key: 'antdv-table',
-    label: 'ant-design-vue(surely-vue)',
+    label: 'surely-vue(ant-design)',
     pkg: '@surely-vue/table',
     comp: defineAsyncComponent(() => import('./AntdvTable.vue')),
   },
