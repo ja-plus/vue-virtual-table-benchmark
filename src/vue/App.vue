@@ -19,12 +19,6 @@ const tabs = [
     comp: defineAsyncComponent(() => import('./StkTable.vue')),
   },
   {
-    key: 'stk-table-flash',
-    label: 'stk-table-vue-flash',
-    pkg: 'stk-table-vue',
-    comp: defineAsyncComponent(() => import('./StkTableFlash.vue')),
-  },
-  {
     key: 'stk-table-vapor',
     label: 'stk-table-vue-vapor',
     pkg: 'stk-table-vue-vapor',

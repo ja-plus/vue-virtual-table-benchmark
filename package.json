@@ -27,7 +27,7 @@
     "naive-ui": "2.45.3",
     "primevue": "5.0.6",
     "simple-table-core": "4.3.4",
-    "stk-table-vue": "1.4.0-beta.3",
+    "stk-table-vue": "1.4.0-beta.4",
     "stk-table-vue-vapor": "github:ja-plus/stk-table-vue#vapor",
     "tdesign-vue-next": "1.21.1",
     "virtua": "0.56.0",

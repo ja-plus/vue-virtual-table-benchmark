@@ -4,8 +4,7 @@ Vue 各表格组件库渲染与虚拟滚动性能对比基准测试。
 
 被测表格：
 
-* stk-table-vue（npm 正式包 `1.4.0-beta.3`）
-* stk-table-vue-flash（使用 npm 包 `stk-table-vue@1.4.0-beta.3`，开启 `flash` 渲染加速）
+* stk-table-vue（npm 包，版本见 `package.json`）
 * stk-table-vue-vapor（GitHub `stk-table-vue` 仓库 `vapor` 分支产物，Vue 3.6 Vapor 模式编译）
 * element-plus
 * surely-vue(ant-design)

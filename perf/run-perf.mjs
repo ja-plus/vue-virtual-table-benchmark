@@ -81,7 +81,6 @@ const NO_SERVE = CLI_ARGS.includes('--no-serve');
 // 表格 label → npm 包名（用于读取实际安装版本，显示在报告标题中）
 const PACKAGE_OF = {
   'stk-table-vue': 'stk-table-vue',
-  'stk-table-vue-flash': 'stk-table-vue',
   'stk-table-vue-vapor': 'stk-table-vue-vapor',
   'vxe-table': 'vxe-table',
   'naive-ui': 'naive-ui',
@@ -102,7 +101,6 @@ const PACKAGE_OF = {
 // 各表格官网链接
 const URL_MAP = {
   'stk-table-vue': 'https://ja-plus.github.io/stk-table-vue/',
-  'stk-table-vue-flash': 'https://ja-plus.github.io/stk-table-vue/',
   'stk-table-vue-vapor': 'https://ja-plus.github.io/stk-table-vue/',
   'vxe-table': 'https://vxetable.cn/',
   'naive-ui': 'https://www.naiveui.com/',
@@ -137,7 +135,6 @@ const URL_MAP = {
 // 依据：各组件官方文档及实际 API 支持度
 const USABILITY = {
   'stk-table-vue': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
-  'stk-table-vue-flash': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'stk-table-vue-vapor': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'vxe-table': { fixed: 1, rowHeight: 1, hVirtual: 1, width: 1, filtering: 1, sorting: 1, editing: 1, export: 1, treeExpand: 1, cellMerge: 1, headerGroup: 1, rangeSelection: 1, noBlank: 1 },
   'naive-ui': { fixed: 1, rowHeight: 0.5, hVirtual: 0.5, width: 1, filtering: 1, sorting: 1, editing: 0.5, export: 0, treeExpand: 0.5, cellMerge: 0, headerGroup: 1, rangeSelection: 0, noBlank: 1 },
@@ -181,7 +178,6 @@ const USABILITY = {
 //   JS DOM = 纯 JavaScript 虚拟滚动封装，表格 UI 需自行实现
 const RENDER_TYPE = {
   'stk-table-vue': 'Vue DOM',
-  'stk-table-vue-flash': 'Vue DOM',
   'stk-table-vue-vapor': 'Vue Vapor',
   'vxe-table': 'Vue DOM',
   'naive-ui': 'Vue DOM',
@@ -203,10 +199,6 @@ const EASE_OF_USE = {
   'stk-table-vue': {
     score: 4.5,
     note: '配置简洁、API 直观，文档完善，开箱即用',
-  },
-  'stk-table-vue-flash': {
-    score: 4.5,
-    note: 'stk-table-vue 开启 flash（命令式 DOM tbody 渲染加速），需注册 useFlash feature，API 不变',
   },
   'stk-table-vue-vapor': {
     score: 4.5,
@@ -1168,7 +1160,7 @@ async function main() {
 
   server.close();
 
-  // 报告展示顺序固定为 Tab 顺序（stk-table-vue / flash / vapor 置顶），
+  // 报告展示顺序固定为 Tab 顺序（stk-table-vue / vapor 置顶），
   // 随机顺序只用于测量阶段（记录在 META.order），避免报告里表格顺序每次跑分都变化。
   results.sort((a, b) => {
     const sa = SCENARIOS.indexOf(a.scenario);

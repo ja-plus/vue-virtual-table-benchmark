@@ -54,11 +54,11 @@ importers:
         specifier: 4.3.4
         version: 4.3.4
       stk-table-vue:
-        specifier: 1.4.0-beta.3
-        version: 1.4.0-beta.3
+        specifier: 1.4.0-beta.4
+        version: 1.4.0-beta.4
       stk-table-vue-vapor:
         specifier: github:ja-plus/stk-table-vue#vapor
-        version: stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7
+        version: stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/cb2e0340a84f82fb23226077109673b7e6b2f497
       tdesign-vue-next:
         specifier: 1.21.1
         version: 1.21.1(vue@3.6.0-rc.20(typescript@5.9.2))
@@ -1930,11 +1930,11 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
-  stk-table-vue@1.4.0-beta.3:
-    resolution: {integrity: sha512-v+iLuzafjgSPO5hxCfJooY+KkublZ5isKayrrySNqdnMlnzAuaNsEwr6AIeQNXY5xoIaAmq0TK1/4neDSuoPGg==}
+  stk-table-vue@1.4.0-beta.4:
+    resolution: {integrity: sha512-qmxMXTMzFru8tSGzMGijt2ZppkbAHI6O3eSvc6aTKYLIO8uYVJW94XkX/L3qLEXD40v8o/Uc3j9nE0Dfg12QSA==}
 
-  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7:
-    resolution: {gitHosted: true, integrity: sha512-Q0Hl+x50kXUoMD50qCJoF4194XuYV0ca2nFLVetuY4+yP7ryh7eQ7Q7SeEvlUd4HmQMWIyd/B8gphrciyiEB6w==, tarball: https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7}
+  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/cb2e0340a84f82fb23226077109673b7e6b2f497:
+    resolution: {gitHosted: true, integrity: sha512-fsnaJpBaLIhAMsORf8w6OWad5jEqohWcJVTfUa2EuFcAyZ4FeBNStbmnpLEAJcWkqoj2zPsxlND0EKqE/zZcXw==, tarball: https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/cb2e0340a84f82fb23226077109673b7e6b2f497}
     version: 1.4.0-beta.3
 
   stream-source@0.3.5:
@@ -4157,9 +4157,9 @@ snapshots:
 
   source-map@0.6.1: {}
 
-  stk-table-vue@1.4.0-beta.3: {}
+  stk-table-vue@1.4.0-beta.4: {}
 
-  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/3dcc05542f6189486b812a515ab2852e1903e1a7: {}
+  stk-table-vue@https://codeload.github.com/ja-plus/stk-table-vue/tar.gz/cb2e0340a84f82fb23226077109673b7e6b2f497: {}
 
   stream-source@0.3.5: {}
 
