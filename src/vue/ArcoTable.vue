@@ -9,8 +9,7 @@
       >
     </h2>
     <ul>
-      <li>行高配置未找到</li>
-      <li>不支持左右固定列、列级横向虚拟滚动、单元格编辑、导出、合并单元格与区域选择（树形/展开行仅部分支持）</li>
+      <li v-for="item in t('unsupported.arco')" :key="item">{{ item }}</li>
     </ul>
 
     <Table
@@ -30,6 +29,7 @@ import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 import '@arco-design/web-vue/es/table/style/index.js';
 

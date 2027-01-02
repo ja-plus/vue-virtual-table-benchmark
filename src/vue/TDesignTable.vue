@@ -9,8 +9,7 @@
       >
     </h2>
     <ul>
-      <li>fixed right 覆盖fixed left</li>
-      <li>设置行高不便。只能设置参考行高。需要通过css设置行高。</li>
+      <li v-for="item in t('unsupported.tDesign')" :key="item">{{ item }}</li>
     </ul>
     <Table
       row-key="id"
@@ -30,6 +29,7 @@ import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 import 'tdesign-vue-next/es/style/index.css';
 

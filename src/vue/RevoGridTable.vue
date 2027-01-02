@@ -2,8 +2,7 @@
   <div>
     <h2>RevoGrid</h2>
     <ul>
-      <li>列筛选、列排序、导出、树形展开、多级表头需额外注册插件，本次接入未启用</li>
-      <li>合并单元格、区域选择仅部分支持</li>
+      <li v-for="item in t('unsupported.revoGrid')" :key="item">{{ item }}</li>
     </ul>
     <revo-grid
       ref="gridRef"
@@ -18,6 +17,7 @@ import { ref, onMounted } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderRevoGridCustomCell } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 // RevoGrid 自定义元素已在 app.js 启动时全局注册，此处不再重复 defineCustomElements。
 

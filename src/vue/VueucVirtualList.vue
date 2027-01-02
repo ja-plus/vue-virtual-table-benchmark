@@ -2,8 +2,7 @@
   <div>
     <h2>vueuc(VirtualList)</h2>
     <ul>
-      <li>不支持左右固定列</li>
-      <li>不支持横向虚拟滚动：整行渲染，仅容器横向滚动</li>
+      <li v-for="item in t('unsupported.vueuc')" :key="item">{{ item }}</li>
     </ul>
     <div class="table-box">
       <div ref="theadEl" class="thead">
@@ -53,6 +52,7 @@
 import { computed, ref } from 'vue';
 import { VVirtualList } from 'vueuc';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { t } from '../i18n/index.js';
 
 // 列宽总和（行与表头横向对齐）
 const totalWidth = computed(() =>

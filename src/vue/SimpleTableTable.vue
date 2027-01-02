@@ -2,7 +2,9 @@
   <div>
     <h2>@simple-table/vue</h2>
     <ul>
-      <li>Community 授权（source-available），非开源可商用：有营收需付费购买 Pro/Enterprise</li>
+      <li v-for="item in t('unsupported.simpleTable')" :key="item">
+        {{ item }}
+      </li>
     </ul>
     <SimpleTable
       :rows="tableData"
@@ -20,6 +22,7 @@ import '@simple-table/vue/styles.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 // @simple-table/vue 列定义：accessor=数据字段, label=表头, width=列宽, pinned=固定位置
 const columns = tableColumns.map(it => ({

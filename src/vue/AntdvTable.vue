@@ -2,10 +2,7 @@
   <div>
     <h2>surely-vue(ant-design)</h2>
     <ul>
-      <li>4.x Table 不支持虚拟滚动，接入同团队的 Surely Vue Table</li>
-      <li>商业组件，可免费使用但带水印</li>
-      <li>横向虚拟滚动仅往后追加单元格，已滚出左侧的单元格不移除，不支持完整横向虚拟化</li>
-      <li>rowHeight 仅用于虚拟计算，视觉行高需 css 配合，已统一为 28px</li>
+      <li v-for="item in t('unsupported.antdv')" :key="item">{{ item }}</li>
     </ul>
     <STable
       row-key="id"
@@ -28,6 +25,7 @@ import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 const columns = computed(() =>
   tableColumns.map(it => ({

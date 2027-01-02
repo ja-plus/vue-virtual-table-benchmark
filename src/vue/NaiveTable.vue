@@ -2,8 +2,7 @@
   <div>
     <h2>naive ui table</h2>
     <ul>
-      <li>不支持直接设置行高。css设置。</li>
-      <li>横向虚拟滚动（virtual-scroll-x）在 2.45.3 仍有 fixed 列错位 bug，改用普通虚拟滚动 + scroll-x</li>
+      <li v-for="item in t('unsupported.naiveUi')" :key="item">{{ item }}</li>
     </ul>
     <NDataTable
       size="small"
@@ -26,6 +25,7 @@ import { computed } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 const columns = computed(() =>
   tableColumns.map(it => ({

@@ -2,7 +2,9 @@
   <div>
     <h2>canvas-vue-table</h2>
     <ul>
-      <li>横向为整行 canvas 原生滚动，非逐列虚拟化</li>
+      <li v-for="item in t('unsupported.canvasVueTable')" :key="item">
+        {{ item }}
+      </li>
     </ul>
     <CanvasVirtualList
       :columns="columns"
@@ -21,6 +23,7 @@ import '../../node_modules/canvas-vue-table/dist/style.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 // canvas-vue-table 列定义：field=数据字段, title=表头, width=列宽, fixed=固定位置
 const columns = tableColumns.map(it => ({

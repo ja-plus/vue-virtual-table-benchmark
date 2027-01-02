@@ -2,6 +2,7 @@
 import { defineAsyncComponent, shallowRef, onMounted } from 'vue';
 import pkg from '../../package.json';
 import { SCENARIO } from '../stk-table/scenario.js';
+import { locale, setLocale, t } from '../i18n/index.js';
 
 const depVersion = name => {
   const spec = String(pkg.dependencies?.[name] ?? '');
@@ -133,6 +134,10 @@ function switchTab(tab) {
   location.hash = tab.key;
 }
 
+function handleLanguageChange(event) {
+  setLocale(event.target.value);
+}
+
 // 监听 hashchange 支持浏览器前进后退
 onMounted(() => {
   window.addEventListener('hashchange', () => {
@@ -147,16 +152,20 @@ onMounted(() => {
 <template>
   <div>
     <div class="scenario-bar">
-      <span class="scenario-label">测试场景</span>
-      <div class="scenario-tabs" role="tablist" aria-label="测试场景">
+      <span class="scenario-label">{{ t('scenario.label') }}</span>
+      <div
+        class="scenario-tabs"
+        role="tablist"
+        :aria-label="t('scenario.label')"
+      >
         <a
           role="tab"
           :aria-selected="SCENARIO === 'plain'"
           :class="{ active: SCENARIO === 'plain' }"
           :href="scenarioHref('plain')"
         >
-          纯文本场景
-          <span class="scenario-sub">非自定义单元格</span>
+          {{ t('scenario.plain') }}
+          <span class="scenario-sub">{{ t('scenario.plainSub') }}</span>
         </a>
         <a
           role="tab"
@@ -164,10 +173,35 @@ onMounted(() => {
           :class="{ active: SCENARIO === 'custom-cell' }"
           :href="scenarioHref('custom-cell')"
         >
-          全部列自定义单元格
-          <span class="scenario-sub">customCell</span>
+          {{ t('scenario.customCell') }}
+          <span class="scenario-sub">{{ t('scenario.customCellSub') }}</span>
         </a>
       </div>
+      <label class="lang-switch">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 2.5v3M2 5.5h11M10.5 5.5c0 4-3.5 8-8 10M4.5 8c1.5 3.5 4 5.5 7 7" />
+          <path d="m12.5 21 4.5-10 4.5 10M14 17.5h6" />
+        </svg>
+        <select
+          id="langSelect"
+          :aria-label="t('language')"
+          :value="locale"
+          @change="handleLanguageChange"
+        >
+          <option value="zh" lang="zh-CN">简体中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
     </div>
     <div class="tab-bar">
       <button
@@ -185,7 +219,7 @@ onMounted(() => {
     <component
       v-if="activeTab"
       :is="activeTab.comp"
-      :key="'panel-' + activeTab.key"
+      :key="'panel-' + activeTab.key + '-' + locale"
       class="tab-panel"
     ></component>
   </div>
@@ -226,6 +260,7 @@ onMounted(() => {
 }
 .scenario-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 4px 0 10px;
@@ -286,5 +321,24 @@ onMounted(() => {
 .scenario-tabs a.active .scenario-sub {
   background: #e8f3ff;
   color: #1677ff;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #4e5969;
+  font-size: 13px;
+}
+
+.lang-switch select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
 }
 </style>

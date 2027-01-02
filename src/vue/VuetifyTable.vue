@@ -2,9 +2,7 @@
   <div>
     <h2>vuetify VDataTableVirtual</h2>
     <ul>
-      <li>固定表头 fixed-header</li>
-      <li>不支持左右固定列</li>
-      <li>不支持横向虚拟滚动：整行渲染，仅容器横向滚动</li>
+      <li v-for="item in t('unsupported.vuetify')" :key="item">{{ item }}</li>
     </ul>
     <component :is="tableComponent" />
   </div>
@@ -20,6 +18,7 @@ import 'vuetify/lib/components/VVirtualScroll/VVirtualScroll.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 
 // vuetify 依赖 app.use 注入的 defaults/theme，模块级单例安装一次即可
 const vuetify = createVuetify();

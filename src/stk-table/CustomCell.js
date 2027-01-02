@@ -1,4 +1,5 @@
 import { defineComponent, h } from 'vue';
+import { t } from '../i18n/index.js';
 
 const ICON_PATHS = {
   pin: 'M8 1.5a4 4 0 0 0-4 4c0 3 4 9 4 9s4-6 4-9a4 4 0 0 0-4-4Zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
@@ -127,12 +128,12 @@ export function renderCustomCellVNode(col, value, row, rowIndex) {
         h(
           'button',
           { type: 'button', class: 'cc-action cc-action-edit' },
-          [icon('edit'), h('span', null, '编辑')],
+          [icon('edit'), h('span', null, t('customCell.edit'))],
         ),
         h(
           'button',
           { type: 'button', class: 'cc-action cc-action-del' },
-          [icon('delete'), h('span', null, '删除')],
+          [icon('delete'), h('span', null, t('customCell.delete'))],
         ),
       ]);
     default:
@@ -169,7 +170,7 @@ export function renderCustomCellHtml(col, value, row, rowIndex) {
     case 'link':
       return `<span class="bench-custom-cell cc-link-text"><a class="cc-link" href="#">${svgHtml(meta.icon)}<span class="cc-ellipsis">${text}</span></a></span>`;
     case 'actions':
-      return `<span class="bench-custom-cell cc-actions"><button type="button" class="cc-action cc-action-edit">${svgHtml('edit')}<span>编辑</span></button><button type="button" class="cc-action cc-action-del">${svgHtml('delete')}<span>删除</span></button></span>`;
+      return `<span class="bench-custom-cell cc-actions"><button type="button" class="cc-action cc-action-edit">${svgHtml('edit')}<span>${escapeHtml(t('customCell.edit'))}</span></button><button type="button" class="cc-action cc-action-del">${svgHtml('delete')}<span>${escapeHtml(t('customCell.delete'))}</span></button></span>`;
     default:
       return `<span class="bench-custom-cell cc-color-text"><span>${text}</span></span>`;
   }
@@ -267,8 +268,8 @@ export function renderVTableCustomElements(col, value, row, rowIndex) {
   if (isActions) {
     return {
       elements: [
-        { type: 'text', x: 8, y: 14, text: '编辑', fill: '#165dff', fontSize: 12, textBaseline: 'middle' },
-        { type: 'text', x: 44, y: 14, text: '删除', fill: '#cb2634', fontSize: 12, textBaseline: 'middle' },
+        { type: 'text', x: 8, y: 14, text: t('customCell.edit'), fill: '#165dff', fontSize: 12, textBaseline: 'middle' },
+        { type: 'text', x: 44, y: 14, text: t('customCell.delete'), fill: '#cb2634', fontSize: 12, textBaseline: 'middle' },
       ],
       expectedWidth: 100,
       expectedHeight: 28,
@@ -349,7 +350,15 @@ export function renderRevoGridCustomCell(createElement, col, value, row, rowInde
   }
   if (meta.kind === 'actions') {
     cls.push('cc-actions', 'cc-kind-actions');
-    return createElement('span', { class: cls.join(' ') }, '');
+    return createElement(
+      'span',
+      {
+        class: cls.join(' '),
+        'data-edit-label': t('customCell.edit'),
+        'data-delete-label': t('customCell.delete'),
+      },
+      '',
+    );
   }
   return createElement('span', { class: cls.join(' ') }, meta.text);
 }

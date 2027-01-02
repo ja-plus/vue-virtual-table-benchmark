@@ -2,8 +2,7 @@
   <div>
     <h2>primevue DataTable</h2>
     <ul>
-      <li>不支持列级横向虚拟滚动</li>
-      <li>行高需通过 CSS 压缩为 28px；树形/展开行、合并单元格、多级表头、区域选择仅部分支持</li>
+      <li v-for="item in t('unsupported.primeVue')" :key="item">{{ item }}</li>
     </ul>
     <DataTable
       :value="tableData"
@@ -39,6 +38,7 @@ import Column from 'primevue/column';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { CustomCell } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 const scrollX = tableColumns.reduce((sum, it) => sum + it.width, 0);
 
 // primevue 4 的组件样式由主题 preset 驱动（CSS-in-JS 运行时注入），

@@ -185,12 +185,12 @@ body{
   background-size: 12px 12px;
 }
 .bench-custom-cell.cc-kind-actions::before {
-  content: '编辑';
+  content: attr(data-edit-label);
   color: #165dff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23165dff' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13l1-3.5 7-7 2.5 2.5-7 7L3 13Zm7-9 1.5-1.5L14 5l-1.5 1.5'/%3E%3C/svg%3E");
 }
 .bench-custom-cell.cc-kind-actions::after {
-  content: '删除';
+  content: attr(data-delete-label);
   color: #cb2634;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23cb2634' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h8M6 5V3h4v2M5 5l.5 8h5L11 5M7 7v4M9 7v4'/%3E%3C/svg%3E");
 }

@@ -2,8 +2,9 @@
   <div>
     <h2>vue-virtual-scroller</h2>
     <ul>
-      <li>不支持左右固定列</li>
-      <li>不支持横向虚拟滚动：整行渲染，仅容器横向滚动，表头同步跟随</li>
+      <li v-for="item in t('unsupported.virtualScroller')" :key="item">
+        {{ item }}
+      </li>
     </ul>
     <div class="table-box">
       <div ref="theadEl" class="thead">
@@ -54,6 +55,7 @@ import { computed, ref } from 'vue';
 import { RecycleScroller } from 'vue-virtual-scroller';
 import 'vue-virtual-scroller/dist/vue-virtual-scroller.css';
 import { tableColumns, tableData } from '../stk-table/props.js';
+import { t } from '../i18n/index.js';
 
 // 列宽总和（行与表头横向对齐）
 const totalWidth = computed(() =>

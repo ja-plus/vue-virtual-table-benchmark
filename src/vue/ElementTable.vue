@@ -2,7 +2,9 @@
   <div>
     <h2>element-plus table</h2>
     <ul>
-      <li>需要设置高度，宽度且不能用百分比，通过 ResizeObserver 监听容器宽度实现铺满</li>
+      <li v-for="item in t('unsupported.elementPlus')" :key="item">
+        {{ item }}
+      </li>
     </ul>
     <div ref="wrapRef" style="width:100%">
       <TableV2
@@ -28,6 +30,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { tableColumns, tableData } from '../stk-table/props.js';
 import { isCustomCellScenario } from '../stk-table/scenario.js';
 import { renderCustomCellVNode } from '../stk-table/CustomCell.js';
+import { t } from '../i18n/index.js';
 import 'element-plus/theme-chalk/index.css';
 const fixedMap = {
   left: TableV2FixedDir.LEFT,
