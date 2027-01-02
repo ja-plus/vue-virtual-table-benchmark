@@ -26,7 +26,7 @@ const messages = {
         'rowHeight 仅用于虚拟计算，视觉行高需 css 配合，已统一为 28px',
       ],
       arco: [
-        '行高配置未找到',
+        '行高需通过 CSS 统一为 28px',
         '不支持左右固定列、列级横向虚拟滚动、单元格编辑、导出、合并单元格与区域选择（树形/展开行仅部分支持）',
       ],
       canvasVueTable: ['横向为整行 canvas 原生滚动，非逐列虚拟化'],
@@ -77,7 +77,7 @@ const messages = {
         'rowHeight is only used for virtual calculations; visual row height requires CSS and has been unified to 28px',
       ],
       arco: [
-        'No row-height configuration found',
+        'Row height must be unified to 28px via CSS',
         'Does not support left/right fixed columns, column-level horizontal virtual scrolling, cell editing, export, cell merging, or range selection (tree/expandable rows are only partially supported)',
       ],
       canvasVueTable: ['Horizontal scrolling uses native full-row canvas scrolling instead of column-by-column virtualization'],

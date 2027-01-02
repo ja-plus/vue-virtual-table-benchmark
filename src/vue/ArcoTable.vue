@@ -18,7 +18,7 @@
       :data="tableData"
       :pagination="false"
       :bordered="{ cell: true }"
-      :virtual-list-props="{ height: 600 }"
+      :virtual-list-props="{ height: 600, estimatedSize: 28, fixedSize: true }"
       :scroll="{ x: scrollX }"
     ></Table>
   </div>
@@ -47,3 +47,26 @@ const columns = computed(() =>
   })),
 );
 </script>
+
+<style>
+/* Arco Table 默认行高随内容和 size 变化，统一压缩为 28px 与其它表格一致 */
+.arco-table .arco-table-th,
+.arco-table .arco-table-td {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.arco-table .arco-table-cell {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 8px;
+}
+.arco-table .arco-table-td-content,
+.arco-table .arco-table-th-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
