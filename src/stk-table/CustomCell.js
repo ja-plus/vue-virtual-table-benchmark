@@ -28,8 +28,87 @@ function svgIcon(createElement, name) {
   );
 }
 
-function icon(name) {
-  return svgIcon(h, name);
+function createCustomCellNode(createElement, col, value, row, rowIndex) {
+  const meta = getCustomCellMeta(col, value, row, rowIndex);
+  const label = (cls, children) =>
+    createElement(
+      'span',
+      {
+        class: [
+          'bench-custom-cell',
+          ...(Array.isArray(cls) ? cls : [cls]),
+        ].join(' '),
+      },
+      children,
+    );
+
+  switch (meta.kind) {
+    case 'user':
+      return label('cc-user', [
+        createElement(
+          'span',
+          { class: `cc-avatar ${meta.avatarClass}` },
+          meta.avatar,
+        ),
+        createElement('span', { class: 'cc-ellipsis cc-name' }, meta.text),
+      ]);
+    case 'gender':
+    case 'tag':
+      return label('cc-tag-wrap', [
+        createElement('span', { class: `cc-tag ${meta.tagClass}` }, meta.text),
+      ]);
+    case 'score':
+      return label('cc-score', [
+        createElement('span', { class: 'cc-score-bar' }, [
+          createElement('i', { style: { width: `${meta.barWidth}%` } }),
+        ]),
+        createElement('span', { class: 'cc-score-val' }, meta.text),
+      ]);
+    case 'color':
+    case 'text':
+      return label('cc-color-text', [
+        createElement('span', { class: meta.colorClass }, meta.text),
+      ]);
+    case 'icon':
+      return label('cc-icon-text', [
+        createElement('span', { class: 'cc-icon' }, [
+          svgIcon(createElement, meta.icon),
+        ]),
+        createElement('span', { class: 'cc-ellipsis' }, meta.text),
+      ]);
+    case 'link':
+      return label('cc-link-text', [
+        createElement(
+          'a',
+          { class: 'cc-link', href: '#', onClick: e => e.preventDefault() },
+          [
+            svgIcon(createElement, meta.icon),
+            createElement('span', { class: 'cc-ellipsis' }, meta.text),
+          ],
+        ),
+      ]);
+    case 'actions':
+      return label('cc-actions', [
+        createElement(
+          'button',
+          { type: 'button', class: 'cc-action cc-action-edit' },
+          [
+            svgIcon(createElement, 'edit'),
+            createElement('span', null, t('customCell.edit')),
+          ],
+        ),
+        createElement(
+          'button',
+          { type: 'button', class: 'cc-action cc-action-del' },
+          [
+            svgIcon(createElement, 'delete'),
+            createElement('span', null, t('customCell.delete')),
+          ],
+        ),
+      ]);
+    default:
+      return label('cc-color-text', [createElement('span', null, meta.text)]);
+  }
 }
 
 function parseIntFromRowId(rowId) {
@@ -80,64 +159,6 @@ export function getCustomCellMeta(col, value, row, rowIndex) {
       return { kind, text: 'Edit Delete' };
     default:
       return { kind: 'text', text, colorClass };
-  }
-}
-
-export function renderCustomCellVNode(col, value, row, rowIndex) {
-  const meta = getCustomCellMeta(col, value, row, rowIndex);
-  const label = (cls, children) =>
-    h('span', { class: ['bench-custom-cell', ...(Array.isArray(cls) ? cls : [cls])] }, children);
-
-  switch (meta.kind) {
-    case 'user':
-      return label('cc-user', [
-        h('span', { class: ['cc-avatar', meta.avatarClass] }, meta.avatar),
-        h('span', { class: 'cc-ellipsis cc-name' }, meta.text),
-      ]);
-    case 'gender':
-    case 'tag':
-      return label('cc-tag-wrap', [
-        h('span', { class: ['cc-tag', meta.tagClass] }, meta.text),
-      ]);
-    case 'score':
-      return label('cc-score', [
-        h('span', { class: 'cc-score-bar' }, [
-          h('i', { style: { width: `${meta.barWidth}%` } }),
-        ]),
-        h('span', { class: 'cc-score-val' }, meta.text),
-      ]);
-    case 'color':
-    case 'text':
-      return label('cc-color-text', [
-        h('span', { class: meta.colorClass }, meta.text),
-      ]);
-    case 'icon':
-      return label('cc-icon-text', [
-        h('span', { class: 'cc-icon' }, [icon(meta.icon)]),
-        h('span', { class: 'cc-ellipsis' }, meta.text),
-      ]);
-    case 'link':
-      return label('cc-link-text', [
-        h('a', { class: 'cc-link', href: '#', onClick: e => e.preventDefault() }, [
-          icon(meta.icon),
-          h('span', { class: 'cc-ellipsis' }, meta.text),
-        ]),
-      ]);
-    case 'actions':
-      return label('cc-actions', [
-        h(
-          'button',
-          { type: 'button', class: 'cc-action cc-action-edit' },
-          [icon('edit'), h('span', null, t('customCell.edit'))],
-        ),
-        h(
-          'button',
-          { type: 'button', class: 'cc-action cc-action-del' },
-          [icon('delete'), h('span', null, t('customCell.delete'))],
-        ),
-      ]);
-    default:
-      return label('cc-color-text', [h('span', meta.text)]);
   }
 }
 
@@ -324,41 +345,16 @@ export const CustomCell = defineComponent({
   },
 });
 
+export function renderCustomCellVNode(col, value, row, rowIndex) {
+  return createCustomCellNode(h, col, value, row, rowIndex);
+}
 
-export function renderRevoGridCustomCell(createElement, col, value, row, rowIndex) {
-  const meta = getCustomCellMeta(col, value, row, rowIndex);
-  const cls = ['bench-custom-cell'];
-  if (meta.kind === 'user') {
-    cls.push('cc-user', meta.avatarClass);
-    return createElement('span', { class: cls.join(' '), 'data-avatar': meta.avatar }, meta.text);
-  }
-  if (meta.kind === 'tag' || meta.kind === 'gender') {
-    cls.push('cc-tag', meta.tagClass);
-    return createElement('span', { class: cls.join(' ') }, meta.text);
-  }
-  if (meta.kind === 'score') {
-    cls.push('cc-score-val', `cc-bar-${Math.round(meta.barWidth / 20)}`);
-    return createElement('span', { class: cls.join(' ') }, meta.text);
-  }
-  if (meta.kind === 'color' || meta.kind === 'text') {
-    cls.push('cc-color-text', meta.colorClass);
-    return createElement('span', { class: cls.join(' ') }, meta.text);
-  }
-  if (meta.kind === 'icon' || meta.kind === 'link') {
-    cls.push('cc-icon-text', meta.kind === 'link' ? 'cc-kind-link' : 'cc-kind-icon');
-    return createElement('span', { class: cls.join(' ') }, meta.text);
-  }
-  if (meta.kind === 'actions') {
-    cls.push('cc-actions', 'cc-kind-actions');
-    return createElement(
-      'span',
-      {
-        class: cls.join(' '),
-        'data-edit-label': t('customCell.edit'),
-        'data-delete-label': t('customCell.delete'),
-      },
-      '',
-    );
-  }
-  return createElement('span', { class: cls.join(' ') }, meta.text);
+export function renderRevoGridCustomCell(
+  createElement,
+  col,
+  value,
+  row,
+  rowIndex,
+) {
+  return createCustomCellNode(createElement, col, value, row, rowIndex);
 }
